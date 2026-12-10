@@ -1,0 +1,195 @@
+@model QuickDonateViewModel
+@{
+    ViewData["Title"] = "Express QR Donation";
+    var firstName = string.IsNullOrWhiteSpace(Model.DonorName) ? "Donor" : Model.DonorName.Split(' ')[0];
+    var thisYear = DateTime.Today.Year;
+    var hideCardFields = Model.HasSavedCard && !Model.UseNewCard;
+}
+
+<section class="section dashboard-section">
+    <div class="container">
+        <div class="auth-card auth-card-wide" style="max-width: 620px;">
+            <div class="text-center mb-4">
+                <span class="dash-eyebrow">Personal QR Express Pass</span>
+                <h2 class="auth-title mt-1 mb-1">Welcome back, @firstName</h2>
+                <p class="text-muted small mb-2">
+                    Donor ID: <strong>@Model.DonorCode</strong>
+                </p>
+            </div>
+
+            @if (Model.HasSavedCard)
+            {
+                <div class="glass-subpanel p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <div class="small text-muted">Saved payment method</div>
+                        <div class="fw-bold">
+                            @Model.SavedCardType &middot; &bull;&bull;&bull;&bull; @Model.SavedCardLast4
+                        </div>
+                        <div class="small text-muted">@Model.SavedCardHolderName</div>
+                    </div>
+                    <span class="dash-status-pill dash-status-success">No card details needed</span>
+                </div>
+            }
+
+            <form method="post" asp-area="User" asp-controller="Donate" asp-action="Quick" novalidate>
+                <input type="hidden" asp-for="DonorCode" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="CauseId" class="form-label">Select a cause</label>
+                    <select asp-for="CauseId" class="form-select">
+                        <option value="">-- Select a cause --</option>
+                        @foreach (var cause in Model.Causes)
+                        {
+                            <option value="@cause.Id" selected="@(cause.Id == Model.CauseId)">@cause.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CauseId" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label d-block">Quick select amount</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var preset in new[] { 500, 1000, 2500, 5000, 10000 })
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-teal quick-amt-btn" data-amount="@preset">
+                                Rs. @preset.ToString("N0")
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4 mt-3">
+                    <label asp-for="Amount" class="form-label"></label>
+                    <input asp-for="Amount" id="quickAmountInput" type="number" min="100" max="1000000" step="1"
+                           class="form-control form-control-lg tabular-nums" placeholder="Enter amount (min Rs. 100)" autofocus />
+                    <span asp-validation-for="Amount" class="text-danger small"></span>
+                </div>
+
+                @if (Model.HasSavedCard)
+                {
+                    <div class="form-check mb-3">
+                        <input asp-for="UseNewCard" class="form-check-input" />
+                        <label asp-for="UseNewCard" class="form-check-label">Use a different card</label>
+                    </div>
+                }
+
+                <div id="newCardFields" class="payment-box mb-4 @(hideCardFields ? "d-none" : "")">
+                    <h5 class="mb-1">@(Model.HasSavedCard ? "New card details" : "Enter your card details")</h5>
+                    <p class="text-muted small mb-3">
+                        Only the last four digits of your card are saved.
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label d-block">Card type</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="CardType" id="quickCardCredit"
+                                   value="Credit Card" checked="@(Model.CardType == "Credit Card")" />
+                            <label class="form-check-label" for="quickCardCredit">Credit Card</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="CardType" id="quickCardDebit"
+                                   value="Debit Card" checked="@(Model.CardType == "Debit Card")" />
+                            <label class="form-check-label" for="quickCardDebit">Debit Card</label>
+                        </div>
+                        <span asp-validation-for="CardType" class="text-danger small d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CardHolderName" class="form-label"></label>
+                        <input asp-for="CardHolderName" class="form-control" autocomplete="cc-name" />
+                        <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CardNumber" class="form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="CardNumber" class="form-control" inputmode="numeric"
+                                   autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23" />
+                            <span class="input-group-text card-brand" id="cardBrand">&nbsp;</span>
+                        </div>
+                        <div class="form-text text-muted" id="cardHint"></div>
+                        <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <label asp-for="ExpiryMonth" class="form-label"></label>
+                            <select asp-for="ExpiryMonth" class="form-select" autocomplete="cc-exp-month">
+                                <option value="">MM</option>
+                                @for (int m = 1; m <= 12; m++)
+                                {
+                                    <option value="@m" selected="@(m == Model.ExpiryMonth)">@m.ToString("00")</option>
+                                }
+                            </select>
+                            <span asp-validation-for="ExpiryMonth" class="text-danger small"></span>
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="ExpiryYear" class="form-label"></label>
+                            <select asp-for="ExpiryYear" class="form-select" autocomplete="cc-exp-year">
+                                <option value="">YYYY</option>
+                                @for (int y = thisYear; y <= thisYear + 15; y++)
+                                {
+                                    <option value="@y" selected="@(y == Model.ExpiryYear)">@y</option>
+                                }
+                            </select>
+                            <span asp-validation-for="ExpiryYear" class="text-danger small"></span>
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Cvv" class="form-label"></label>
+                            <!-- value="" keeps the CVV from ever being sent back to the browser -->
+                            <input asp-for="Cvv" type="password" value="" class="form-control" maxlength="4"
+                                   inputmode="numeric" autocomplete="cc-csc" />
+                            <span asp-validation-for="Cvv" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-give w-100 py-3">
+                    Donate Now@(Model.HasSavedCard && !Model.UseNewCard ? $" with Saved Card (•••• {Model.SavedCardLast4})" : "")
+                </button>
+            </form>
+
+            <div class="text-center mt-3 small text-muted">
+                Prefer the full form?
+                <a asp-area="User" asp-controller="Donate" asp-action="Index" asp-route-causeId="@Model.CauseId">
+                    Open standard donation
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var input = document.getElementById("quickAmountInput");
+            if (input) {
+                document.querySelectorAll(".quick-amt-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        input.value = btn.getAttribute("data-amount");
+                        input.focus();
+                    });
+                });
+            }
+
+            var useNewCard = document.getElementById("UseNewCard");
+            var cardFields = document.getElementById("newCardFields");
+            if (!cardFields) return;
+
+            function syncCardFields() {
+                var show = !useNewCard || useNewCard.checked;
+                cardFields.classList.toggle("d-none", !show);
+                cardFields.querySelectorAll("input, select").forEach(function (field) {
+                    field.disabled = !show;
+                });
+            }
+
+            if (useNewCard) {
+                useNewCard.addEventListener("change", syncCardFields);
+            }
+            syncCardFields();
+        })();
+    </script>
+}

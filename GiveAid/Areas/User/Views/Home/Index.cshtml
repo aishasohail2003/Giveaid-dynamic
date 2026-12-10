@@ -1,0 +1,322 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero -->
+<section class="hero-section hero-has-carousel">
+    <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="5000" aria-label="Hero images">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3" aria-label="Slide 4"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="4" aria-label="Slide 5"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="hero-slide-bg" style="background-image: url('@Url.Content("~/images/hero/image_313d651.jpg")');"></div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide-bg" style="background-image: url('@Url.Content("~/images/hero/pic-.jpg")');"></div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide-bg" style="background-image: url('@Url.Content("~/images/hero/pic-1.jpg")');"></div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide-bg" style="background-image: url('@Url.Content("~/images/hero/pic-2.jpg")');"></div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide-bg" style="background-image: url('@Url.Content("~/images/hero/pic-3.jpg")');"></div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <div class="container hero-content">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h1 class="hero-title">Together, we can <span>make a difference.</span></h1>
+                <p class="hero-text">
+                    Give-AID connects generous people with verified NGOs and the causes that
+                    matter most &mdash; children, education, health, the environment and more.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-register btn-lg hero-action" asp-area="User" asp-controller="Donate" asp-action="Index">Donate now</a>
+                    <a class="btn btn-outline-teal btn-lg hero-action" asp-area="User" asp-controller="Programs" asp-action="Index">Our programs</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card donation-widget shadow-sm">
+                    <div class="card-body p-4">
+                        <h4 class="section-title text-start mb-3">Choose your donation</h4>
+                        <form method="get" asp-area="User" asp-controller="Donate" asp-action="Index">
+                            <div class="mb-3">
+                                <label class="form-label" for="causeId">Select a cause</label>
+                                <select class="form-select" id="causeId" name="causeId">
+                                    <option value="" disabled selected>-- Select a cause --</option>
+                                    @foreach (var cause in Model.Causes)
+                                    {
+                                        <option value="@cause.Id">@cause.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label" for="amountRangeId">Select an amount</label>
+                                <select class="form-select" id="amountRangeId" name="amountRangeId">
+                                    <option value="">Choose an amount</option>
+                                    @foreach (var range in Model.AmountRanges)
+                                    {
+                                        <option value="@range.Id">@range.Label</option>
+                                    }
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-register w-100">Continue to donate</button>
+                            <div class="text-center mt-3 small">
+                                <a class="fw-semibold text-decoration-none" asp-area="User" asp-controller="Zakat" asp-action="Index">
+                                    Calculate your Zakat &amp; Sadaqah &rarr;
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Impact counters -->
+<section class="section impact-section">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-6 col-md-3">
+                <div class="impact-number tabular-nums" data-countup data-target="@Model.PeopleImpacted">@Model.PeopleImpacted</div>
+                <div class="impact-label">People impacted</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="impact-number tabular-nums" data-countup data-target="@((long)Math.Round(Model.TotalRaised))" data-prefix="Rs. ">Rs. @Model.TotalRaised.ToString("N0")</div>
+                <div class="impact-label">Funds raised</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="impact-number tabular-nums" data-countup data-target="@Model.NgoCount">@Model.NgoCount</div>
+                <div class="impact-label">Partner NGOs</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="impact-number tabular-nums" data-countup data-target="@Model.ProgramCount">@Model.ProgramCount</div>
+                <div class="impact-label">Programs</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Donation Ticker -->
+@if (Model.RecentTickerDonations.Any())
+{
+    <section class="donation-ticker-wrap" aria-label="Recent community donations">
+        <div class="container">
+            <div class="donation-ticker-shell">
+                <span class="ticker-live-pill">
+                    <span class="ticker-dot" aria-hidden="true"></span>
+                    Recent gifts
+                </span>
+                <div class="donation-ticker-viewport">
+                    <div class="donation-ticker-track">
+                        @for (int copy = 0; copy < 2; copy++)
+                        {
+                            @foreach (var item in Model.RecentTickerDonations)
+                            {
+                                <span class="ticker-item" aria-hidden="@(copy == 1 ? "true" : "false")">
+                                    <strong>@item.DonorDisplay</strong> donated
+                                    <span class="ticker-amt">Rs. @item.Amount.ToString("N0")</span>
+                                    to <em>@item.CauseName</em>
+                                    <span class="ticker-time">&middot; @item.TimeAgo</span>
+                                </span>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Campaigns -->
+@if (Model.Campaigns.Any())
+{
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Campaigns you can support</h2>
+            <div class="row g-4">
+                @foreach (var c in Model.Campaigns)
+                {
+                    var shareUrl = Url.Action("Index", "Donate", new { area = "User", causeId = c.Id }, Context.Request.Scheme) ?? "";
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card campaign-card h-100">
+                            <div class="campaign-media">
+                                @if (!string.IsNullOrWhiteSpace(c.ImagePath))
+                                {
+                                    <img class="campaign-img" src="@c.ImagePath" alt="@c.Name" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="campaign-img campaign-img-empty" aria-hidden="true">@c.Name[..1].ToUpperInvariant()</div>
+                                }
+                                @if (c.IsFunded)
+                                {
+                                    <span class="campaign-badge campaign-badge-funded">Goal reached</span>
+                                }
+                                else if (c.HasGoal)
+                                {
+                                    <span class="campaign-badge">@c.Percent% funded</span>
+                                }
+                            </div>
+
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title mb-1">@c.Name</h5>
+                                @if (!string.IsNullOrWhiteSpace(c.Description))
+                                {
+                                    <p class="card-text text-muted small mb-3">@c.Description</p>
+                                }
+
+                                <div class="mt-auto">
+                                    @if (c.HasGoal)
+                                    {
+                                        <div class="campaign-progress" role="progressbar"
+                                             aria-valuenow="@c.Percent" aria-valuemin="0" aria-valuemax="100"
+                                             aria-label="@c.Name funding progress">
+                                            <div class="campaign-progress-bar" data-progress-pct="@c.Percent" style="--pct:@(c.Percent)%"></div>
+                                        </div>
+                                        <div class="campaign-stats tabular-nums">
+                                            <span><strong>Rs. @c.Raised.ToString("N0")</strong> raised of Rs. @c.GoalAmount!.Value.ToString("N0")</span>
+                                            <span class="campaign-percent">@c.Percent%</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="campaign-stats tabular-nums">
+                                            <span><strong>Rs. @c.Raised.ToString("N0")</strong> raised so far</span>
+                                        </div>
+                                    }
+
+                                    <div class="campaign-footer">
+                                        <span class="small text-muted">
+                                            @c.DonorCount @(c.DonorCount == 1 ? "donor" : "donors")
+                                        </span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="dropdown">
+                                                <button type="button" class="btn btn-outline-teal btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Share campaign">
+                                                    Share
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end campaign-share-menu">
+                                                    <li><button type="button" class="dropdown-item campaign-share-action" data-share-action="copy" data-share-url="@shareUrl" data-share-title="@c.Name">Copy link</button></li>
+                                                    <li><button type="button" class="dropdown-item campaign-share-action" data-share-action="whatsapp" data-share-url="@shareUrl" data-share-title="@c.Name">WhatsApp</button></li>
+                                                    <li><button type="button" class="dropdown-item campaign-share-action" data-share-action="facebook" data-share-url="@shareUrl" data-share-title="@c.Name">Facebook</button></li>
+                                                    <li><button type="button" class="dropdown-item campaign-share-action" data-share-action="x" data-share-url="@shareUrl" data-share-title="@c.Name">X</button></li>
+                                                    <li><button type="button" class="dropdown-item campaign-share-action" data-share-action="email" data-share-url="@shareUrl" data-share-title="@c.Name">Email</button></li>
+                                                    <li class="campaign-share-native d-none"><hr class="dropdown-divider" /></li>
+                                                    <li class="campaign-share-native d-none"><button type="button" class="dropdown-item campaign-share-action" data-share-action="native" data-share-url="@shareUrl" data-share-title="@c.Name">More options...</button></li>
+                                                </ul>
+                                            </div>
+                                            <a class="btn btn-register btn-sm" asp-area="User" asp-controller="Donate"
+                                               asp-action="Index" asp-route-causeId="@c.Id">Donate</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Upcoming programs -->
+@if (Model.UpcomingPrograms.Any())
+{
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Upcoming programs</h2>
+            <div class="row g-4">
+                @foreach (var program in Model.UpcomingPrograms)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card program-card h-100">
+                            @if (!string.IsNullOrWhiteSpace(program.ImagePath))
+                            {
+                                <img class="program-img" src="@program.ImagePath" alt="@program.Title" />
+                            }
+                            <div class="card-body">
+                                <span class="badge badge-cat">@program.Category</span>
+                                <h5 class="card-title mt-2">@program.Title</h5>
+                                <p class="text-muted small mb-2">
+                                    @program.EventDate.ToString("dd MMM yyyy")
+                                    @if (!string.IsNullOrWhiteSpace(program.Location))
+                                    {
+                                        <text> &middot; @program.Location</text>
+                                    }
+                                </p>
+                                <p class="card-text">@program.Description</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4">
+                <a class="btn btn-outline-teal" asp-area="User" asp-controller="Programs" asp-action="Index">View all programs</a>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Gallery -->
+@if (Model.Gallery.Any())
+{
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">From our gallery</h2>
+            <div class="row g-3">
+                @foreach (var image in Model.Gallery)
+                {
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <img class="img-fluid rounded gallery-thumb" src="@image.ImagePath" alt="@image.Title" />
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Partners -->
+@if (Model.Partners.Any())
+{
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Our partners</h2>
+            <div class="row g-4 align-items-center">
+                @foreach (var partner in Model.Partners)
+                {
+                    <div class="col-6 col-md-3 text-center">
+                        @if (!string.IsNullOrWhiteSpace(partner.LogoPath))
+                        {
+                            <img class="partner-logo" src="@partner.LogoPath" alt="@partner.Name" loading="lazy" />
+                        }
+                        <div class="mt-2">@partner.Name</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

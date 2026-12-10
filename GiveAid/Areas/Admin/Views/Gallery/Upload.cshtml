@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Upload photos";
+}
+
+<div class="admin-card" style="max-width:760px">
+    <form method="post" enctype="multipart/form-data" asp-area="Admin" asp-controller="Gallery" asp-action="Upload">
+        <div class="mb-3">
+            <label for="photos" class="form-label">Photos</label>
+            <input type="file" id="photos" name="photos" multiple class="form-control"
+                   accept=".png,.jpg,.jpeg,.gif,.webp" required />
+            <div class="form-text">Up to 10 photos at a time. PNG, JPG, GIF or WEBP, 2 MB each.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="titlePrefix" class="form-label">Title (optional)</label>
+            <input type="text" id="titlePrefix" name="titlePrefix" maxlength="140" class="form-control"
+                   placeholder="For example: Education camp" />
+            <div class="form-text">With several photos the title is numbered (Education camp 1, 2, 3). If you leave it empty, each file name becomes its title. You can rename photos afterwards.</div>
+        </div>
+
+        <div id="previewGrid" class="row g-2 mb-3"></div>
+
+        <button type="submit" class="btn btn-teal">Upload</button>
+        <a class="btn btn-outline-secondary ms-2" asp-area="Admin" asp-controller="Gallery" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Shows small previews of the chosen photos
+        document.getElementById('photos').addEventListener('change', function() {
+            var grid = document.getElementById('previewGrid');
+            grid.innerHTML = '';
+            Array.prototype.slice.call(this.files, 0, 10).forEach(function(file) {
+                var col = document.createElement('div');
+                col.className = 'col-4 col-md-3';
+                var img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.className = 'upload-preview';
+                col.appendChild(img);
+                grid.appendChild(col);
+            });
+        });
+    </script>
+}

@@ -1,0 +1,118 @@
+@model AdminFraudDetectionViewModel
+@{
+    ViewData["Title"] = "Fraud Detection";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h4 class="mb-1">AI Fraud & Suspicious Donation Detection</h4>
+        <div class="text-muted small">Rule-based risk analysis over recent donations. Flags unusual amounts, velocity, repeated patterns, and suspicious timing.</div>
+    </div>
+    <span class="dash-status-pill @(Model.HighCount > 0 ? "dash-status-warning" : "dash-status-success")">
+        @Model.Alerts.Count flagged / @Model.ScannedCount scanned
+    </span>
+</div>
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="glass-panel dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">High Risk</span>
+            </div>
+            <div class="dash-kpi-value text-danger">@Model.HighCount</div>
+            <div class="dash-kpi-meta"><span>Immediate review recommended</span></div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="glass-panel dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">Medium Risk</span>
+            </div>
+            <div class="dash-kpi-value" style="color:#b45309;">@Model.MediumCount</div>
+            <div class="dash-kpi-meta"><span>Monitor and verify donor</span></div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="glass-panel dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">Low Risk</span>
+            </div>
+            <div class="dash-kpi-value" style="color:var(--burgundy-soft);">@Model.LowCount</div>
+            <div class="dash-kpi-meta"><span>Minor anomalies detected</span></div>
+        </div>
+    </div>
+</section>
+
+<div class="glass-panel dash-card">
+    <div class="dash-card-header">
+        <div>
+            <h5 class="dash-card-title">Flagged Donations</h5>
+            <div class="dash-card-sub">Sorted by risk score. Review details before taking action.</div>
+        </div>
+    </div>
+
+    @if (Model.Alerts.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Risk</th>
+                        <th>Donation</th>
+                        <th>Donor</th>
+                        <th>Cause</th>
+                        <th>Date</th>
+                        <th class="text-end">Amount</th>
+                        <th>Reasons</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Alerts)
+                    {
+                        var d = a.Donation;
+                        var badgeClass = a.RiskLevel == "High" ? "bg-danger"
+                            : a.RiskLevel == "Medium" ? "bg-warning text-dark"
+                            : "bg-secondary";
+                        <tr>
+                            <td>
+                                <span class="badge @badgeClass">@a.RiskLevel</span>
+                                <div class="small text-muted tabular-nums">Score @a.Score</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@d.TransactionRef</div>
+                                <div class="small text-muted">@d.CardType ****@d.CardLast4</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@(d.Member?.FullName ?? "Unknown")</div>
+                                <div class="small text-muted">@d.Member?.Email</div>
+                            </td>
+                            <td>@d.Cause?.Name</td>
+                            <td class="text-nowrap small">@d.DonatedOn.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td class="text-end fw-bold tabular-nums text-nowrap">Rs. @d.Amount.ToString("N0")</td>
+                            <td style="min-width:280px;">
+                                <ul class="mb-0 ps-3 small">
+                                    @foreach (var reason in a.Reasons)
+                                    {
+                                        <li>@reason</li>
+                                    }
+                                </ul>
+                            </td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-secondary"
+                                   asp-area="Admin" asp-controller="Donations" asp-action="Details" asp-route-id="@d.Id">Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 text-muted">
+            <div class="fw-semibold mb-1">No suspicious donations detected</div>
+            <div class="small">The scanned recent donations did not trigger fraud rules.</div>
+        </div>
+    }
+</div>

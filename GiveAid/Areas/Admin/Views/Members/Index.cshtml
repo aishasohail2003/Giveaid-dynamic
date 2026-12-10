@@ -1,0 +1,112 @@
+﻿@model AdminMemberListViewModel
+@{
+    ViewData["Title"] = "Registered members";
+}
+
+<div class="admin-card mb-3">
+    <form method="get" asp-area="Admin" asp-controller="Members" asp-action="Index" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small mb-1">Search</label>
+            <input type="text" name="search" value="@Model.Search" class="form-control"
+                   placeholder="Name, email, phone or city" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Status</label>
+            <select name="status" class="form-select">
+                <option value="all" selected="@(Model.Status == "all")">All members</option>
+                <option value="active" selected="@(Model.Status == "active")">Active</option>
+                <option value="inactive" selected="@(Model.Status == "inactive")">Deactivated</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-teal flex-fill">Filter</button>
+            <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Members" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="mb-2"><strong>@Model.TotalCount</strong> member(s)</div>
+
+<div class="admin-card">
+    @if (Model.Items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>City</th>
+                        <th>Registered</th>
+                        <th class="text-end">Donations</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <strong>@m.FullName</strong>
+                                    @if (m.IsVerifiedDonor)
+                                    {
+                                        <span class="badge" style="background: rgba(198,161,91,0.20); color: #7a5a1f; border: 1px solid rgba(198,161,91,0.45);">Verified Donor</span>
+                                    }
+                                </div>
+                                <div class="small text-muted">@m.Email@(string.IsNullOrWhiteSpace(m.Phone) ? "" : " · " + m.Phone)</div>
+                            </td>
+                            <td>@m.City</td>
+                            <td>@m.RegisteredOn.ToString("dd MMM yyyy")</td>
+                            <td class="text-end">
+                                @m.DonationCount
+                                <div class="small text-muted">Rs. @m.TotalGiven.ToString("N0")</div>
+                            </td>
+                            <td>
+                                @if (m.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-secondary">Deactivated</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Members"
+                                   asp-action="Details" asp-route-id="@m.Id">View</a>
+                                <form method="post" asp-area="Admin" asp-controller="Members" asp-action="Toggle"
+                                      asp-route-id="@m.Id" class="d-inline"
+                                      onsubmit="return confirm('@(m.IsActive ? "Deactivate this member? They will not be able to log in." : "Activate this member?")');">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">@(m.IsActive ? "Deactivate" : "Activate")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-3">
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+                    <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)"
+                           asp-route-search="@Model.Search" asp-route-status="@Model.Status">Previous</a>
+                    </li>
+                    <li class="page-item disabled"><span class="page-link">Page @Model.Page of @Model.TotalPages</span></li>
+                    <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)"
+                           asp-route-search="@Model.Search" asp-route-status="@Model.Status">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <p class="text-muted mb-0">No members match these filters.</p>
+    }
+</div>

@@ -1,0 +1,56 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Admin sign in";
+    Layout = "_AuthLayout";
+}
+
+<div class="admin-login">
+    <div class="admin-login-brand">
+        <img class="admin-login-logo" src="~/images/logos/giveaid-logo.png" alt="Give-AID" asp-append-version="true" />
+    </div>
+    <div class="admin-login-subtitle">Administration panel</div>
+    <p class="text-center text-muted mb-4 small">Secure access for authorised administrators only</p>
+
+    <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Login" novalidate autocomplete="off">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <div class="auth-input">
+                <span class="auth-input-icon">&#9993;</span>
+                <input asp-for="Email" type="email" class="form-control"
+                       placeholder="admin@example.com" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" />
+            </div>
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <div class="auth-input">
+                <span class="auth-input-icon">&#128274;</span>
+                <input asp-for="Password" class="form-control"
+                       placeholder="Your password" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" />
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="form-check mb-4">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-burgundy w-100 auth-submit">Sign in to dashboard</button>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var hasErrors = document.querySelector('.validation-summary-errors, .field-validation-error, .input-validation-error');
+            if (hasErrors) return;
+            setTimeout(function () {
+                var email = document.querySelector('input[name="Email"]');
+                var password = document.querySelector('input[name="Password"]');
+                if (email && !email.matches(':focus')) email.value = '';
+                if (password && !password.matches(':focus')) password.value = '';
+            }, 150);
+        });
+    </script>
+</div>

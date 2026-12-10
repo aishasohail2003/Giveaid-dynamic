@@ -1,0 +1,57 @@
+﻿@model List<ContactMessage>
+@{
+    ViewData["Title"] = "Contact messages";
+    var filter = ViewBag.Filter as string ?? "all";
+}
+
+<div class="mb-3">
+    <a class="btn btn-sm @(filter == "all" ? "btn-teal" : "btn-outline-secondary")"
+       asp-area="Admin" asp-controller="Messages" asp-action="Index">All</a>
+    <a class="btn btn-sm @(filter == "unread" ? "btn-teal" : "btn-outline-secondary")"
+       asp-area="Admin" asp-controller="Messages" asp-action="Index" asp-route-filter="unread">Unread</a>
+</div>
+
+<div class="admin-card">
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>From</th><th>Subject</th><th>Received</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr class="@(m.IsRead ? "" : "fw-bold")">
+                            <td>
+                                @m.Name
+                                <div class="small text-muted fw-normal">@m.Email</div>
+                            </td>
+                            <td>
+                                @if (!m.IsRead)
+                                {
+                                    <span class="badge bg-warning text-dark me-1">New</span>
+                                }
+                                @m.Subject
+                            </td>
+                            <td class="fw-normal">@m.SentOn.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td class="text-end text-nowrap fw-normal">
+                                <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Messages"
+                                   asp-action="Details" asp-route-id="@m.Id">Open</a>
+                                <form method="post" asp-area="Admin" asp-controller="Messages" asp-action="Delete"
+                                      asp-route-id="@m.Id" class="d-inline"
+                                      onsubmit="return confirm('Delete this message?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-0">@(filter == "unread" ? "No unread messages." : "No messages yet.")</p>
+    }
+</div>

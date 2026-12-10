@@ -1,0 +1,97 @@
+﻿@model List<WelfareProgram>
+@{
+    ViewData["Title"] = "Our Programs";
+    var categories = (List<string>)ViewBag.Categories;
+    var selected = ViewBag.SelectedCategory as string;
+    var cities = ViewBag.Cities as List<string> ?? new List<string>();
+    var selectedCity = ViewBag.SelectedCity as string;
+}
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Our programs</h2>
+
+        <!-- Filters -->
+        <div class="d-flex flex-wrap justify-content-center align-items-end gap-3 mb-4">
+            <form method="get" asp-area="User" asp-controller="Programs" asp-action="Index" class="d-flex flex-wrap align-items-end gap-2">
+                <input type="hidden" name="category" value="@selected" />
+                <div>
+                    <label class="form-label small mb-1" for="cityFilter">City</label>
+                    <select id="cityFilter" name="city" class="form-select form-select-sm" style="min-width: 180px;">
+                        <option value="">All cities</option>
+                        @foreach (var city in cities)
+                        {
+                            if (string.Equals(city, selectedCity, StringComparison.OrdinalIgnoreCase))
+                            {
+                                <option value="@city" selected>@city</option>
+                            }
+                            else
+                            {
+                                <option value="@city">@city</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-teal">Filter</button>
+                @if (!string.IsNullOrWhiteSpace(selected) || !string.IsNullOrWhiteSpace(selectedCity))
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-area="User" asp-controller="Programs" asp-action="Index">Clear</a>
+                }
+            </form>
+        </div>
+
+        <div class="text-center mb-4">
+            <a class="btn btn-sm @(string.IsNullOrEmpty(selected) ? "btn-register" : "btn-outline-teal") me-1"
+               asp-area="User" asp-controller="Programs" asp-action="Index" asp-route-city="@selectedCity">All</a>
+            @foreach (var c in categories)
+            {
+                <a class="btn btn-sm @(c == selected ? "btn-register" : "btn-outline-teal") me-1"
+                   asp-area="User" asp-controller="Programs" asp-action="Index" asp-route-category="@c" asp-route-city="@selectedCity">@c</a>
+            }
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="row g-4">
+                @foreach (var p in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card program-card h-100">
+                            @if (!string.IsNullOrWhiteSpace(p.ImagePath))
+                            {
+                                <img class="program-img" src="@p.ImagePath" alt="@p.Title" />
+                            }
+                            <div class="card-body">
+                                <span class="badge badge-cat">@p.Category</span>
+                                @if (!p.IsUpcoming)
+                                {
+                                    <span class="badge bg-secondary">Completed</span>
+                                }
+                                <h5 class="card-title mt-2">@p.Title</h5>
+                                <p class="text-muted small mb-2">
+                                    @p.EventDate.ToString("dd MMM yyyy")
+                                    @if (!string.IsNullOrWhiteSpace(p.Location))
+                                    {
+                                        <text> &middot; @p.Location</text>
+                                    }
+                                </p>
+                                <p class="card-text">@p.Description</p>
+                            </div>
+                            @if (p.IsUpcoming)
+                            {
+                                <div class="card-footer bg-white border-0 pb-3">
+                                    <a class="btn btn-sm btn-register" asp-area="User" asp-controller="Programs"
+                                       asp-action="Interest" asp-route-id="@p.Id">I want to take part</a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-center text-muted">No programs found for the selected filter.</p>
+        }
+    </div>
+</section>

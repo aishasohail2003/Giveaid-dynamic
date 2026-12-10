@@ -1,0 +1,258 @@
+﻿@using GiveAid.Web.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@{
+    // Used to highlight the active menu item
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var displayName = User.Identity?.Name ?? "Member";
+    var initial = string.IsNullOrEmpty(displayName) ? "M" : displayName[..1].ToUpperInvariant();
+    var today = DateTime.Today;
+    var upcomingAlerts = await Db.Programs
+        .Where(p => p.EventDate >= today)
+        .OrderBy(p => p.EventDate)
+        .Take(5)
+        .ToListAsync();
+    var alertCount = upcomingAlerts.Count;
+    string Active(string controller, string? action = null) =>
+        currentController == controller && (action is null || currentAction == action) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="~/Views/Shared/_ThemeBoot.cshtml" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Give-AID connects generous people with verified NGOs and the causes that matter most." />
+    <title>@ViewData["Title"] - Give-AID</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/glass-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Main navigation -->
+    <nav class="navbar navbar-expand-lg main-nav">
+        <div class="container">
+            <a class="navbar-brand brand brand-logo" asp-area="User" asp-controller="Home" asp-action="Index" aria-label="Give-AID home">
+                <img src="~/images/logos/giveaid-logo-sm.png" alt="" aria-hidden="true" asp-append-version="true" />
+                <strong class="brand-name">Give<span>-AID</span></strong>
+            </a>
+            <div class="d-flex align-items-center gap-2 ms-auto ms-lg-0 order-lg-3">
+                <div class="dropdown">
+                    <button type="button" class="topbar-icon-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications" title="Upcoming events & programs">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg>
+                        @if (alertCount > 0)
+                        {
+                            <span class="topbar-notif-badge">@alertCount</span>
+                        }
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end notif-dropdown p-2" style="min-width: 320px;">
+                        <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1">
+                            <span class="fw-bold small">Upcoming alerts</span>
+                            @if (alertCount > 0) { <span class="badge bg-warning text-dark">@alertCount</span> }
+                        </div>
+                        <div class="dropdown-divider my-1"></div>
+                        @if (alertCount == 0)
+                        {
+                            <div class="px-2 py-3 text-center text-muted small">No upcoming events or programs right now.</div>
+                        }
+                        else
+                        {
+                            @foreach (var p in upcomingAlerts)
+                            {
+                                <a class="dropdown-item rounded py-2" asp-area="User" asp-controller="Programs" asp-action="Index">
+                                    <div class="fw-semibold small">@p.Title</div>
+                                    <div class="text-muted small">@p.Category &middot; @p.EventDate.ToString("dd MMM yyyy")@(string.IsNullOrWhiteSpace(p.Location) ? "" : " · " + p.Location)</div>
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+                <partial name="~/Views/Shared/_ThemeToggle.cshtml" />
+                <div class="dropdown">
+                    <a class="nav-auth-trigger dropdown-toggle @(isLoggedIn ? "account-menu" : "") @((!isLoggedIn && (currentController == "Account" || currentController == "RegisterNgo")) ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                        @if (isLoggedIn)
+                        {
+                            <span class="account-avatar">@initial</span>
+                            <span class="nav-auth-name d-none d-md-inline">@displayName</span>
+                        }
+                        else
+                        {
+                            <svg class="nav-auth-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <span class="nav-auth-label d-none d-md-inline">Account</span>
+                        }
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end auth-dropdown-menu">
+                        @if (isLoggedIn)
+                        {
+                            <li><h6 class="dropdown-header">Signed in as @displayName</h6></li>
+                            <li><a class="dropdown-item" asp-area="User" asp-controller="Dashboard" asp-action="Index">My dashboard</a></li>
+                            <li><a class="dropdown-item" asp-area="User" asp-controller="Account" asp-action="MyQrCode">My QR code</a></li>
+                            <li><a class="dropdown-item" asp-area="User" asp-controller="Account" asp-action="MyDonations">My donations</a></li>
+                            <li><a class="dropdown-item" asp-area="User" asp-controller="Invite" asp-action="Index">Invite friends</a></li>
+                            <li><a class="dropdown-item @Active("Account", "ChangePassword")" asp-area="User" asp-controller="Account" asp-action="ChangePassword">Change password</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item @Active("RegisterNgo")" asp-area="User" asp-controller="RegisterNgo" asp-action="Index">Register NGO</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" asp-area="User" asp-controller="Account" asp-action="Logout">
+                                    <button type="submit" class="dropdown-item text-danger">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li><a class="dropdown-item @Active("Account", "Login")" asp-area="User" asp-controller="Account" asp-action="Login">Login</a></li>
+                            <li><a class="dropdown-item @Active("Account", "Register")" asp-area="User" asp-controller="Account" asp-action="Register">Register</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item @Active("RegisterNgo")" asp-area="User" asp-controller="RegisterNgo" asp-action="Index">Register NGO</a></li>
+                        }
+                    </ul>
+                </div>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"
+                        aria-controls="mainMenu" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse order-lg-2" id="mainMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Home")" asp-area="User" asp-controller="Home" asp-action="Index" title="Home" aria-label="Home">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-home"></use></svg>
+                            <span class="nav-label">Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Donate")" asp-area="User" asp-controller="Donate" asp-action="Index" title="Donate" aria-label="Donate">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-donate"></use></svg>
+                            <span class="nav-label">Donate</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Programs")" asp-area="User" asp-controller="Programs" asp-action="Index" title="Programs" aria-label="Programs">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-programs"></use></svg>
+                            <span class="nav-label">Programs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Gallery")" asp-area="User" asp-controller="Gallery" asp-action="Index" title="Gallery" aria-label="Gallery">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-gallery"></use></svg>
+                            <span class="nav-label">Gallery</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Zakat")" asp-area="User" asp-controller="Zakat" asp-action="Index" title="Zakat Calculator" aria-label="Zakat Calculator">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-zakat"></use></svg>
+                            <span class="nav-label">Zakat</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("HelpCentre")" asp-area="User" asp-controller="HelpCentre" asp-action="Index" title="Help Centre" aria-label="Help Centre">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-help"></use></svg>
+                            <span class="nav-label">Help</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("About")" asp-area="User" asp-controller="About" asp-action="Index" title="About us" aria-label="About us">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-about"></use></svg>
+                            <span class="nav-label">About</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Partners")" asp-area="User" asp-controller="Partners" asp-action="Index" title="Our Partners" aria-label="Our Partners">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-partners"></use></svg>
+                            <span class="nav-label">Partners</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("Contact")" asp-area="User" asp-controller="Contact" asp-action="Index" title="Contact us" aria-label="Contact us">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-contact"></use></svg>
+                            <span class="nav-label">Contact</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+<!-- Tagline strip (below the navbar) -->
+<div class="tagline-bar">
+    <span class="tagline-mark">&#9670;</span>Together we help the needy<span class="tagline-mark">&#9670;</span>
+</div>
+
+
+    <!-- Page content -->
+    <main>
+        @if (TempData["Success"] is string successMessage)
+        {
+            <div class="alert alert-success text-center mb-0 rounded-0">@successMessage</div>
+        }
+        @if (TempData["Error"] is string errorMessage)
+        {
+            <div class="alert alert-danger text-center mb-0 rounded-0">@errorMessage</div>
+        }
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <img class="footer-logo" src="~/images/logos/giveaid-logo.png" alt="Give-AID" asp-append-version="true" />
+                    <p>A network of NGOs raising funds for children, education, health and other welfare causes.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick links</h5>
+                    <ul class="list-unstyled">
+                        <li><a asp-area="User" asp-controller="Donate" asp-action="Index">Donate</a></li>
+                        <li><a asp-area="User" asp-controller="Zakat" asp-action="Index">Zakat Calculator</a></li>
+                        <li><a asp-area="User" asp-controller="Programs" asp-action="Index">Our Programs</a></li>
+                        <li><a asp-area="User" asp-controller="Gallery" asp-action="Index">Gallery</a></li>
+                        <li><a asp-area="User" asp-controller="Contact" asp-action="Index">Contact us</a></li>
+                        <li><a asp-area="User" asp-controller="RegisterNgo" asp-action="Index">Register your NGO</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Get involved</h5>
+                    <p>Register to donate, invite friends and join our upcoming programs.</p>
+                    <a class="btn btn-register" asp-area="User" asp-controller="Account" asp-action="Register">Join us</a>
+                </div>
+            </div>
+            <div class="copyright">&copy; @DateTime.Now.Year Give-AID. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    @if (isLoggedIn)
+    {
+        <script>
+            // Inside the member panel, the browser Back button goes to the
+            // dashboard instead of re-opening a form or a stale page.
+            (function () {
+                var dashboardUrl = '@Url.Action("Index", "Dashboard", new { area = "User" })';
+                history.pushState({ giveAidPanel: true }, '', window.location.href);
+                window.addEventListener('popstate', function () {
+                    window.location.replace(dashboardUrl);
+                });
+            })();
+        </script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

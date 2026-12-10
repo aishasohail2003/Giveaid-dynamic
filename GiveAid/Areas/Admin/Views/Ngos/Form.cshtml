@@ -1,0 +1,60 @@
+﻿@model Ngo
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add NGO" : "Edit NGO";
+}
+
+<div class="admin-card" style="max-width:760px">
+    <form method="post" asp-area="Admin" asp-controller="Ngos"
+          asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        @if (!isNew)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label">NGO name</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="City" class="form-label"></label>
+                <select asp-for="City" asp-items="ViewBag.Cities" class="form-select">
+                    <option value="">— select a city —</option>
+                </select>
+                <div class="form-text">City not listed? <a asp-area="Admin" asp-controller="Cities" asp-action="Index">Add it in Cities</a>.</div>
+                <span asp-validation-for="City" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label">What does this NGO do?</label>
+                <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ContactEmail" class="form-label">Contact email</label>
+                <input asp-for="ContactEmail" type="email" class="form-control" />
+                <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Website" class="form-label"></label>
+                <input asp-for="Website" class="form-control" placeholder="https://example.org" />
+                <span asp-validation-for="Website" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-teal mt-4">@(isNew ? "Add NGO" : "Save changes")</button>
+        <a class="btn btn-outline-secondary mt-4 ms-2" asp-area="Admin" asp-controller="Ngos" asp-action="Index">Cancel</a>
+    </form>
+</div>

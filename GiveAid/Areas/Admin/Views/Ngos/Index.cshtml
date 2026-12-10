@@ -1,0 +1,83 @@
+﻿@model List<Ngo>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Associated NGOs";
+    var search = ViewBag.Search as string;
+    var selectedCity = ViewBag.SelectedCity as string;
+    var cities = ViewBag.Cities as IEnumerable<SelectListItem>;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" asp-area="Admin" asp-controller="Ngos" asp-action="Index" class="d-flex flex-wrap gap-2">
+        <input type="text" name="search" value="@search" class="form-control" placeholder="Search name or city" />
+        <select name="city" class="form-select" style="min-width: 170px;">
+            <option value="">All cities</option>
+            @if (cities != null)
+            {
+                foreach (var c in cities)
+                {
+                    if (c.Selected)
+                    {
+                        <option value="@c.Value" selected>@c.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@c.Value">@c.Text</option>
+                    }
+                }
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        @if (!string.IsNullOrWhiteSpace(search) || !string.IsNullOrWhiteSpace(selectedCity))
+        {
+            <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Ngos" asp-action="Index">Reset</a>
+        }
+    </form>
+    <a class="btn btn-teal" asp-area="Admin" asp-controller="Ngos" asp-action="Create">Add NGO</a>
+</div>
+
+<div class="admin-card">
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>NGO</th><th>City</th><th>Contact</th><th>Added</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var n in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@n.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(n.Description))
+                                {
+                                    <div class="small text-muted">@(n.Description.Length > 90 ? n.Description[..90] + "..." : n.Description)</div>
+                                }
+                            </td>
+                            <td>@n.City</td>
+                            <td>
+                                @n.ContactEmail
+                                <div class="small text-muted">@n.Phone</div>
+                            </td>
+                            <td>@n.AddedOn.ToString("dd MMM yyyy")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Ngos"
+                                   asp-action="Edit" asp-route-id="@n.Id">Edit</a>
+                                <form method="post" asp-area="Admin" asp-controller="Ngos" asp-action="Delete"
+                                      asp-route-id="@n.Id" class="d-inline"
+                                      onsubmit="return confirm('Delete this NGO?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-0">@(string.IsNullOrWhiteSpace(search) ? "No NGOs added yet." : "No NGOs match your search.")</p>
+    }
+</div>

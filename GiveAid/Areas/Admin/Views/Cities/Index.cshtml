@@ -1,0 +1,56 @@
+﻿@model CityListViewModel
+@{
+    ViewData["Title"] = "Cities";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">These cities appear in the city dropdowns for programs and NGOs.</p>
+</div>
+
+<div class="admin-card mb-4" style="max-width:760px">
+    <h5 class="card-heading">Add a city</h5>
+    <form method="post" asp-area="Admin" asp-controller="Cities" asp-action="Create" class="row g-2 align-items-end">
+        <div class="col-sm-8 col-md-6">
+            <label class="form-label" for="cityName">City name</label>
+            <input id="cityName" name="name" class="form-control" maxlength="80" placeholder="e.g. Multan" required />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-teal">Add city</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card" style="max-width:760px">
+    @if (Model.Cities.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>City</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var city in Model.Cities)
+                    {
+                        <tr>
+                            <td>@city.Name</td>
+                            <td class="text-end">
+                                <form method="post" asp-area="Admin" asp-controller="Cities" asp-action="Delete"
+                                      asp-route-id="@city.Id" class="d-inline"
+                                      onsubmit="return confirm('Remove this city from the dropdown list? Existing records will keep their city value.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-0">No cities yet. Add one above.</p>
+    }
+</div>

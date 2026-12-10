@@ -1,0 +1,180 @@
+﻿@model RegisterNgoViewModel
+@{
+    ViewData["Title"] = "Register your NGO";
+}
+
+<!-- Page banner -->
+<section class="page-banner">
+    <div class="container">
+        <h1>Register your NGO</h1>
+        <p>Join the Give-AID network and reach donors who want to help.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- How it works -->
+            <div class="col-lg-4">
+                <div class="info-card">
+                    <div class="info-title">1. Send your request</div>
+                    <div>Fill in the form with your organisation's details.</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-title">2. We review it</div>
+                    <div>Our team checks every request. It stays <strong>pending</strong> while we review it, and your NGO is <strong>not listed</strong> on the website until it is approved.</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-title">3. You hear from us</div>
+                    <div>We email you the decision. Approved NGOs appear on the Our Partners page.</div>
+                </div>
+            </div>
+
+            <!-- Request form -->
+            <div class="col-lg-8">
+                <div class="contact-form-card">
+                    <h4 class="mb-1">Registration request</h4>
+                    <p class="text-muted">Please use your organisation's official email. We reply to this address.</p>
+
+                    <form id="ngoForm" method="post" asp-area="User" asp-controller="RegisterNgo" asp-action="Index" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Honeypot: hidden from people, bots fill it in -->
+                        <div class="hp-field" aria-hidden="true">
+                            <label for="Fax">Leave this field empty</label>
+                            <input asp-for="Fax" tabindex="-1" autocomplete="off" />
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label asp-for="OrganizationName" class="form-label"></label>
+                                <input asp-for="OrganizationName" class="form-control" />
+                                <span asp-validation-for="OrganizationName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="RegistrationNumber" class="form-label"></label>
+                                <input asp-for="RegistrationNumber" class="form-control" />
+                                <span asp-validation-for="RegistrationNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ContactPerson" class="form-label"></label>
+                                <input asp-for="ContactPerson" class="form-control" autocomplete="name" />
+                                <span asp-validation-for="ContactPerson" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label"></label>
+                                <input asp-for="Phone" class="form-control" autocomplete="tel" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="City" class="form-label"></label>
+                                @{
+                                    var cities = ViewBag.Cities as List<string> ?? new List<string>();
+                                    var selectedCity = Model?.City ?? string.Empty;
+                                    var isOther = string.Equals(selectedCity, "__other__", StringComparison.OrdinalIgnoreCase)
+                                        || (!string.IsNullOrWhiteSpace(selectedCity) && !cities.Contains(selectedCity, StringComparer.OrdinalIgnoreCase));
+                                    var selectValue = isOther && !string.Equals(selectedCity, "__other__", StringComparison.OrdinalIgnoreCase)
+                                        ? "__other__"
+                                        : selectedCity;
+                                    var otherValue = isOther && !string.Equals(selectedCity, "__other__", StringComparison.OrdinalIgnoreCase)
+                                        ? selectedCity
+                                        : (Model?.OtherCity ?? string.Empty);
+                                }
+                                <select name="City" id="citySelect" class="form-select" data-val="true" data-val-required="City is required">
+                                    <option value="">-- Select a city --</option>
+                                    @foreach (var city in cities)
+                                    {
+                                        if (string.Equals(selectValue, city, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <option value="@city" selected>@city</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@city">@city</option>
+                                        }
+                                    }
+                                    @if (string.Equals(selectValue, "__other__", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <option value="__other__" selected>Other (not listed)</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="__other__">Other (not listed)</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="City" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6" id="otherCityWrap" style="@(isOther ? "" : "display:none;")">
+                                <label asp-for="OtherCity" class="form-label">Your city</label>
+                                <input name="OtherCity" id="otherCityInput" class="form-control" maxlength="80" placeholder="Enter your city name" value="@otherValue" />
+                                <span asp-validation-for="OtherCity" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Address" class="form-label"></label>
+                                <input asp-for="Address" class="form-control" />
+                                <span asp-validation-for="Address" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Website" class="form-label"></label>
+                                <input asp-for="Website" class="form-control" placeholder="https://example.org" />
+                                <span asp-validation-for="Website" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label"></label>
+                                <textarea asp-for="Description" rows="5" class="form-control" maxlength="1000"></textarea>
+                                <div class="d-flex justify-content-between">
+                                    <span asp-validation-for="Description" class="text-danger small"></span>
+                                    <small class="text-muted ms-auto"><span id="charCount">0</span> / 1000</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="sendBtn" class="btn btn-register mt-4 px-4">Submit request</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('ngoForm');
+            var button = document.getElementById('sendBtn');
+            var text = document.getElementById('Description');
+            var counter = document.getElementById('charCount');
+            var citySelect = document.getElementById('citySelect');
+            var otherWrap = document.getElementById('otherCityWrap');
+            var otherInput = document.getElementById('otherCityInput');
+
+            // Live character counter
+            function updateCount() { counter.textContent = text.value.length; }
+            text.addEventListener('input', updateCount);
+            updateCount();
+
+            function toggleOtherCity() {
+                var isOther = citySelect.value === '__other__';
+                otherWrap.style.display = isOther ? '' : 'none';
+                otherInput.required = isOther;
+                if (!isOther) otherInput.value = '';
+            }
+            citySelect.addEventListener('change', toggleOtherCity);
+            toggleOtherCity();
+
+            // After the first valid click, disable the button so the request cannot be sent twice
+            form.addEventListener('submit', function () {
+                if ($(form).valid()) {
+                    button.disabled = true;
+                    button.textContent = 'Sending...';
+                }
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,61 @@
+﻿@model PartnerFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add partner" : "Edit partner";
+}
+
+<div class="admin-card" style="max-width:640px">
+    <form method="post" enctype="multipart/form-data" asp-area="Admin" asp-controller="Partners"
+          asp-action="@(isNew ? "Create" : "Edit")" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="WebsiteUrl" class="form-label"></label>
+            <input asp-for="WebsiteUrl" class="form-control" placeholder="https://example.com" />
+            <span asp-validation-for="WebsiteUrl" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Logo" class="form-label">Logo @(isNew ? "" : "(leave empty to keep the current one)")</label>
+            <input asp-for="Logo" type="file" class="form-control" accept=".png,.jpg,.jpeg,.gif,.webp" />
+            <div class="form-text">PNG, JPG, GIF or WEBP, up to 2 MB. A wide logo on a transparent or white background looks best.</div>
+            <span asp-validation-for="Logo" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <div class="small text-muted mb-1">Logo preview</div>
+            <div class="logo-preview-box">
+                <img id="logoPreview" src="@Model.ExistingLogoPath" alt=""
+                     style="@(string.IsNullOrWhiteSpace(Model.ExistingLogoPath) ? "display:none" : "")" />
+            </div>
+        </div>
+
+        <div class="form-check mb-4">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-teal">@(isNew ? "Add partner" : "Save changes")</button>
+        <a class="btn btn-outline-secondary ms-2" asp-area="Admin" asp-controller="Partners" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Shows the chosen logo before it is uploaded
+        document.getElementById('Logo').addEventListener('change', function() {
+            var file = this.files[0];
+            var preview = document.getElementById('logoPreview');
+            if (!file) return;
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+        });
+    </script>
+}

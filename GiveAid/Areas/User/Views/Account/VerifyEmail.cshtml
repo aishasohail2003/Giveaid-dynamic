@@ -1,0 +1,65 @@
+﻿@model VerifyEmailViewModel
+@{
+    ViewData["Title"] = "Verify your email";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="auth-card">
+            <h2 class="auth-title">Verify your email</h2>
+            <p class="text-muted text-center">
+                We sent a 6-digit code to <strong>@Model.MaskedEmail</strong>.<br />
+                Enter it below to finish creating your account. The code expires in 10 minutes.
+            </p>
+
+            <form method="post" asp-area="User" asp-controller="Account" asp-action="VerifyEmail" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Code" class="form-label"></label>
+                    <input asp-for="Code" class="form-control text-center"
+                           inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                           autocomplete="one-time-code" placeholder="123456"
+                           style="font-size:1.6rem;letter-spacing:.5rem;" autofocus />
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-register w-100">VERIFY &amp; COMPLETE REGISTRATION</button>
+            </form>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <form method="post" asp-area="User" asp-controller="Account" asp-action="ResendCode" class="d-inline">
+                    <button type="submit" id="resendBtn" class="btn btn-link p-0"
+                            data-wait="@Model.ResendWaitSeconds">
+                        Resend code
+                    </button>
+                </form>
+                <form method="post" asp-area="User" asp-controller="Account" asp-action="CancelRegistration" class="d-inline">
+                    <button type="submit" class="btn btn-link p-0">Wrong email? Start again</button>
+                </form>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Can't find it? Check your spam or junk folder.</p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Disable "Resend code" while the cooldown is running
+        (function () {
+            var btn = document.getElementById('resendBtn');
+            var left = parseInt(btn.dataset.wait, 10) || 0;
+            if (left <= 0) return;
+             btn.disabled = true;
+            var label = 'Resend code';
+            var timer = setInterval(function () {
+                left--;
+                if (left <= 0) { clearInterval(timer); btn.disabled = false; btn.textContent = label; }
+                else { btn.textContent = label + ' (' + left + 's)'; }
+            }, 1000);
+            btn.textContent = label + ' (' + left + 's)';
+        })();
+    </script>
+}

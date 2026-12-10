@@ -1,0 +1,97 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<section class="auth-page">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <!-- Brand / welcome side -->
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="auth-intro">
+                    <span class="auth-kicker">Welcome back</span>
+                    <h1>Every act of kindness<br />starts with you.</h1>
+                    <p>
+                        Sign in to manage your donations, follow the causes you care about
+                        and stay connected with the Give-AID community.
+                    </p>
+                    <div class="auth-divider"></div>
+                    <div class="auth-points">
+                        <div><span>&#10003;</span> Track every donation in one place</div>
+                        <div><span>&#10003;</span> Get instant receipts by email</div>
+                        <div><span>&#10003;</span> Join programs close to your heart</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sign-in card -->
+            <div class="col-lg-6 col-xl-5 ms-lg-auto">
+                <div class="auth-card auth-card-login">
+                    <div class="auth-card-brand">
+                        <img class="auth-card-logo" src="~/images/logos/giveaid-logo.png" alt="Give-AID" asp-append-version="true" />
+                    </div>
+                    <h2 class="auth-title">Sign in to your account</h2>
+                    <p class="text-center text-muted mb-4">Enter your details to continue</p>
+
+                    @if (ViewData["SignInNotice"] is string signInNotice)
+                    {
+                        <div class="alert alert-info text-center py-2">@signInNotice</div>
+                    }
+
+                    <form method="post" asp-area="User" asp-controller="Account" asp-action="Login" novalidate autocomplete="off">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <div class="auth-input">
+                                <span class="auth-input-icon">&#9993;</span>
+                                <input asp-for="Email" type="email" class="form-control"
+                                       placeholder="you@example.com" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <div class="auth-input">
+                                <span class="auth-input-icon">&#128274;</span>
+                                <input asp-for="Password" class="form-control"
+                                       placeholder="Your password" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" />
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check mb-0">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label"></label>
+                            </div>
+                            <a class="auth-inline-link small" asp-area="User" asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-beige w-100 auth-submit">Sign in</button>
+                    </form>
+
+                    <p class="text-center mt-4 mb-0 small">
+                        New to Give-AID?
+                        <a class="auth-inline-link" asp-area="User" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var hasErrors = document.querySelector('.validation-summary-errors, .field-validation-error, .input-validation-error');
+            if (hasErrors) return;
+            setTimeout(function () {
+                var email = document.querySelector('input[name="Email"]');
+                var password = document.querySelector('input[name="Password"]');
+                if (email && !email.matches(':focus')) email.value = '';
+                if (password && !password.matches(':focus')) password.value = '';
+            }, 150);
+        });
+    </script>
+}

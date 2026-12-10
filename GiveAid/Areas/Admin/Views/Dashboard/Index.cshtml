@@ -1,0 +1,591 @@
+﻿@using System.Text.Json
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxCause = Model.TotalsByCause.Any() ? Model.TotalsByCause.Max(c => c.Total) : 1;
+    var firstName = string.IsNullOrWhiteSpace(Model.AdminName) ? "Administrator" : Model.AdminName.Split(' ')[0];
+    var adminInitial = string.IsNullOrWhiteSpace(Model.AdminName) ? "A" : Model.AdminName.Trim()[..1].ToUpperInvariant();
+
+    var monthlyJson = JsonSerializer.Serialize(Model.MonthlyTotals.Select(m => new
+    {
+        label = m.Label,
+        total = m.Total,
+        count = m.Count
+    }));
+    var causeJson = JsonSerializer.Serialize(Model.TotalsByCause.Select(c => new
+    {
+        cause = c.Cause,
+        total = c.Total
+    }));
+}
+
+<!-- Welcome & Admin Profile + Quick Actions -->
+<section class="glass-panel dash-welcome mb-4">
+    <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="dash-avatar dash-avatar-lg">@adminInitial</div>
+            <div>
+                <div class="dash-eyebrow">
+                    <span>Control Centre</span>
+                    <span>&middot;</span>
+                    <span>@DateTime.Now.ToString("dddd, dd MMM yyyy")</span>
+                </div>
+                <h1 class="h3 fw-bold mb-1 mt-1">Welcome back, @firstName</h1>
+                <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+                    <span>@Model.AdminName</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.AdminEmail))
+                    {
+                        <span>&middot;</span>
+                        <span>@Model.AdminEmail</span>
+                    }
+                    <span class="dash-status-pill dash-status-warning">Administrator</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a class="dash-quick-btn dash-quick-btn-primary" asp-area="Admin" asp-controller="Causes" asp-action="Create">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                <span>Add Cause</span>
+            </a>
+            <a class="dash-quick-btn" asp-area="Admin" asp-controller="Ngos" asp-action="Create">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14" /></svg>
+                <span>Add NGO</span>
+            </a>
+            <a class="dash-quick-btn" asp-area="Admin" asp-controller="Programs" asp-action="Create">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /></svg>
+                <span>New Event</span>
+            </a>
+            <a class="dash-quick-btn" asp-area="Admin" asp-controller="Donations" asp-action="ExportCsv">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                <span>Export CSV</span>
+            </a>
+            <a class="dash-quick-btn" asp-area="User" asp-controller="Home" asp-action="Index">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+                <span>View Site</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 5 KPI Statistics Cards -->
+<section class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-5 g-3 mb-4">
+    <div class="col">
+        <div class="glass-panel glass-panel-hover dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">Total Donations</span>
+                <span class="dash-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                </span>
+            </div>
+            <div class="dash-kpi-value tabular-nums">Rs. @Model.TotalRaised.ToString("N0")</div>
+            <div class="dash-kpi-meta">
+                <span>@Model.TotalDonations donation(s)</span>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Donations" asp-action="Index">View all</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="glass-panel glass-panel-hover dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">Total NGOs</span>
+                <span class="dash-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" /></svg>
+                </span>
+            </div>
+            <div class="dash-kpi-value tabular-nums">@Model.NgoCount</div>
+            <div class="dash-kpi-meta">
+                <span>@Model.PendingNgoRequests pending request(s)</span>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Ngos" asp-action="Index">Manage</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="glass-panel glass-panel-hover dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">Registered Users</span>
+                <span class="dash-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                </span>
+            </div>
+            <div class="dash-kpi-value tabular-nums">@Model.TotalMembers</div>
+            <div class="dash-kpi-meta">
+                <span>@Model.ActiveMembers active donor(s)</span>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Members" asp-action="Index">View all</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="glass-panel glass-panel-hover dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">Active Campaigns</span>
+                <span class="dash-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+                </span>
+            </div>
+            <div class="dash-kpi-value tabular-nums">@Model.ActiveCauses</div>
+            <div class="dash-kpi-meta">
+                <span>of @Model.TotalCauses total cause(s)</span>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Causes" asp-action="Index">Manage</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="glass-panel glass-panel-hover dash-kpi">
+            <div class="dash-kpi-head">
+                <span class="dash-kpi-label">Upcoming Events</span>
+                <span class="dash-kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                </span>
+            </div>
+            <div class="dash-kpi-value tabular-nums">@Model.UpcomingPrograms</div>
+            <div class="dash-kpi-meta">
+                <span>of @Model.TotalPrograms program(s)</span>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Programs" asp-action="Index">Schedule</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pending Attention Alerts -->
+@if (Model.UnansweredQueries > 0 || Model.UnreadMessages > 0 || Model.PendingNgoRequests > 0)
+{
+    <div class="alert alert-warning glass-panel d-flex flex-wrap gap-3 align-items-center mb-4">
+        <strong class="d-inline-flex align-items-center gap-2">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+            Needs your attention:
+        </strong>
+        @if (Model.PendingNgoRequests > 0)
+        {
+            <a class="dash-status-pill dash-status-warning text-decoration-none" asp-area="Admin" asp-controller="NgoRequests" asp-action="Index">
+                @Model.PendingNgoRequests NGO request(s) pending
+            </a>
+        }
+        @if (Model.UnansweredQueries > 0)
+        {
+            <a class="dash-status-pill dash-status-warning text-decoration-none" asp-area="Admin" asp-controller="Queries" asp-action="Index">
+                @Model.UnansweredQueries unanswered quer@(Model.UnansweredQueries == 1 ? "y" : "ies")
+            </a>
+        }
+        @if (Model.UnreadMessages > 0)
+        {
+            <a class="dash-status-pill dash-status-warning text-decoration-none" asp-area="Admin" asp-controller="Messages" asp-action="Index">
+                @Model.UnreadMessages unread message(s)
+            </a>
+        }
+    </div>
+}
+
+<!-- Donation Analytics Charts -->
+<section class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <div class="glass-panel dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h5 class="dash-card-title">Monthly Donation Analytics</h5>
+                    <div class="dash-card-sub">
+                        Last 6 months &middot; This month: <strong>Rs. @Model.RaisedThisMonth.ToString("N0")</strong>
+                    </div>
+                </div>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Donations" asp-action="Index">Full report</a>
+            </div>
+            @if (Model.TotalDonations > 0)
+            {
+                <div class="dash-chart-wrap">
+                    <canvas id="adminMonthlyChart" aria-label="Monthly donation trend chart"></canvas>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    No donations recorded yet. Monthly analytics will appear automatically once donations arrive.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="glass-panel dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h5 class="dash-card-title">Donations by Cause</h5>
+                    <div class="dash-card-sub">Distribution across active &amp; historical causes</div>
+                </div>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Causes" asp-action="Index">Causes</a>
+            </div>
+            @if (Model.TotalsByCause.Any())
+            {
+                <div class="dash-chart-wrap dash-chart-wrap-sm mb-3">
+                    <canvas id="adminCauseChart" aria-label="Donations by cause chart"></canvas>
+                </div>
+                <div class="mt-2">
+                    @foreach (var c in Model.TotalsByCause.Take(4))
+                    {
+                        var percent = maxCause == 0 ? 0 : (int)Math.Round(c.Total / maxCause * 100);
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-semibold">@c.Cause</span>
+                                <span class="tabular-nums text-muted">Rs. @c.Total.ToString("N0")</span>
+                            </div>
+                            <div class="dash-progress">
+                                <div class="dash-progress-bar" style="width:@percent%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">Totals will appear after the first donation.</div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Recent Donations & Recent User Registrations -->
+<section class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <div class="glass-panel dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h5 class="dash-card-title">Recent Donations</h5>
+                    <div class="dash-card-sub">Latest contributions recorded in Give-AID</div>
+                </div>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Donations" asp-action="Index">View all</a>
+            </div>
+            @if (Model.RecentDonations.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Donor</th>
+                                <th>Cause</th>
+                                <th>Date</th>
+                                <th class="text-end">Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in Model.RecentDonations)
+                            {
+                                var donorName = d.Member?.FullName ?? "Donor";
+                                var donorInit = donorName[..1].ToUpperInvariant();
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="dash-avatar">@donorInit</span>
+                                            <div class="min-w-0">
+                                                <a class="fw-semibold text-decoration-none d-block text-truncate"
+                                                   asp-area="Admin" asp-controller="Donations" asp-action="Details" asp-route-id="@d.Id">
+                                                    @donorName
+                                                </a>
+                                                <div class="small text-muted">@d.TransactionRef</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge badge-cat">@d.Cause?.Name</span></td>
+                                    <td class="text-nowrap small text-muted">@d.DonatedOn.ToString("dd MMM, hh:mm tt")</td>
+                                    <td class="text-end fw-bold tabular-nums text-nowrap">Rs. @d.Amount.ToString("N0")</td>
+                                    <td><span class="dash-status-pill dash-status-success">@d.Status</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No donations yet.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="glass-panel dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h5 class="dash-card-title">Recent User Registrations</h5>
+                    <div class="dash-card-sub">Newest registered donors &amp; members</div>
+                </div>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Members" asp-action="Index">View all</a>
+            </div>
+            @if (Model.RecentMembers.Any())
+            {
+                <div>
+                    @foreach (var m in Model.RecentMembers)
+                    {
+                        var init = string.IsNullOrWhiteSpace(m.FullName) ? "U" : m.FullName.Trim()[..1].ToUpperInvariant();
+                        <div class="dash-list-item">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="dash-avatar dash-avatar-gold">@init</span>
+                                <div class="min-w-0">
+                                    <a class="fw-semibold text-decoration-none d-block text-truncate"
+                                       asp-area="Admin" asp-controller="Members" asp-action="Details" asp-route-id="@m.Id">
+                                        @m.FullName
+                                    </a>
+                                    <div class="small text-muted text-truncate">
+                                        @m.Email@(string.IsNullOrWhiteSpace(m.City) ? "" : " · " + m.City)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end flex-shrink-0">
+                                <span class="dash-status-pill @(m.IsActive ? "dash-status-success" : "dash-status-muted")">
+                                    @(m.IsActive ? "Active" : "Inactive")
+                                </span>
+                                <div class="small text-muted mt-1">@m.RegisteredOn.ToString("dd MMM yyyy")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No registered users yet.</p>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- NGO Management Overview & Upcoming Events -->
+<section class="row g-4">
+    <div class="col-xl-7">
+        <div class="glass-panel dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h5 class="dash-card-title">NGO Management Overview</h5>
+                    <div class="dash-card-sub">
+                        @Model.NgoCount associated NGO(s) &middot; @Model.PendingNgoRequests pending application(s)
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    @if (Model.PendingNgoRequests > 0)
+                    {
+                        <a class="btn btn-sm btn-outline-warning" asp-area="Admin" asp-controller="NgoRequests" asp-action="Index">
+                            Review (@Model.PendingNgoRequests)
+                        </a>
+                    }
+                    <a class="btn btn-sm btn-teal" asp-area="Admin" asp-controller="Ngos" asp-action="Create">Add NGO</a>
+                </div>
+            </div>
+
+            @if (Model.RecentNgos.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Organization</th>
+                                <th>City</th>
+                                <th>Contact</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ngo in Model.RecentNgos)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@ngo.Name</strong>
+                                        @if (!string.IsNullOrWhiteSpace(ngo.Description))
+                                        {
+                                            <div class="small text-muted text-truncate" style="max-width: 260px;">@ngo.Description</div>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(ngo.City) ? "—" : ngo.City)</td>
+                                    <td class="small">
+                                        <div>@ngo.ContactEmail</div>
+                                        @if (!string.IsNullOrWhiteSpace(ngo.Phone))
+                                        {
+                                            <div class="text-muted">@ngo.Phone</div>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-outline-secondary"
+                                           asp-area="Admin" asp-controller="Ngos" asp-action="Edit" asp-route-id="@ngo.Id">Edit</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No NGOs added yet.</p>
+            }
+
+            @if (Model.RecentNgoRequests.Any())
+            {
+                <div class="mt-3 pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-uppercase" style="letter-spacing:0.7px;">Pending NGO Requests</span>
+                        <a class="dashboard-link" asp-area="Admin" asp-controller="NgoRequests" asp-action="Index">See queue</a>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var req in Model.RecentNgoRequests)
+                        {
+                            <a class="glass-subpanel p-2 px-3 d-flex justify-content-between align-items-center text-decoration-none"
+                               asp-area="Admin" asp-controller="NgoRequests" asp-action="Details" asp-route-id="@req.Id">
+                                <div>
+                                    <strong class="d-block small">@req.OrganizationName</strong>
+                                    <span class="text-muted" style="font-size:12px;">@req.City &middot; Submitted @req.SubmittedOn.ToString("dd MMM")</span>
+                                </div>
+                                <span class="dash-status-pill dash-status-warning">Review</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="glass-panel dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h5 class="dash-card-title">Upcoming Events &amp; Programs</h5>
+                    <div class="dash-card-sub">Next scheduled community activities</div>
+                </div>
+                <a class="dashboard-link" asp-area="Admin" asp-controller="Programs" asp-action="Index">Manage all</a>
+            </div>
+            @if (Model.UpcomingProgramsList.Any())
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var prog in Model.UpcomingProgramsList)
+                    {
+                        <div class="glass-subpanel p-3 d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <span class="badge badge-cat mb-1">@prog.Category</span>
+                                <div class="fw-bold">@prog.Title</div>
+                                <div class="small text-muted">
+                                    @prog.EventDate.ToString("dd MMM yyyy")@(string.IsNullOrWhiteSpace(prog.Location) ? "" : " · " + prog.Location)
+                                </div>
+                            </div>
+                            <a class="btn btn-sm btn-outline-secondary flex-shrink-0"
+                               asp-area="Admin" asp-controller="Programs" asp-action="Edit" asp-route-id="@prog.Id">Edit</a>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-2">No upcoming programs scheduled.</p>
+                    <a class="btn btn-sm btn-teal" asp-area="Admin" asp-controller="Programs" asp-action="Create">Create program</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @if (Model.TotalDonations > 0 || Model.TotalsByCause.Any())
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <script>
+            (function () {
+                if (typeof Chart === "undefined" || !window.GiveAidDashboard) return;
+
+                var monthlyData = @Html.Raw(monthlyJson);
+                var causeData = @Html.Raw(causeJson);
+                var palette = window.GiveAidDashboard.getPalette();
+
+                var monthlyCanvas = document.getElementById("adminMonthlyChart");
+                if (monthlyCanvas && monthlyData.length > 0) {
+                    var monthlyChart = new Chart(monthlyCanvas, {
+                        type: "bar",
+                        data: {
+                            labels: monthlyData.map(function (d) { return d.label; }),
+                            datasets: [{
+                                label: "Amount Raised (Rs.)",
+                                data: monthlyData.map(function (d) { return d.total; }),
+                                backgroundColor: palette.burgundyFill,
+                                borderColor: palette.burgundy,
+                                borderWidth: 2,
+                                borderRadius: 8,
+                                maxBarThickness: 42
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            var row = monthlyData[ctx.dataIndex];
+                                            return " Rs. " + Number(ctx.raw).toLocaleString() + " (" + row.count + " gifts)";
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { color: palette.text } },
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: palette.grid },
+                                    ticks: {
+                                        color: palette.text,
+                                        callback: function (value) { return "Rs. " + Number(value).toLocaleString(); }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    window.GiveAidDashboard.registerChart(monthlyChart, function (chart, p) {
+                        chart.data.datasets[0].backgroundColor = p.burgundyFill;
+                        chart.data.datasets[0].borderColor = p.burgundy;
+                    });
+                }
+
+                var causeCanvas = document.getElementById("adminCauseChart");
+                if (causeCanvas && causeData.length > 0) {
+                    var causeChart = new Chart(causeCanvas, {
+                        type: "doughnut",
+                        data: {
+                            labels: causeData.map(function (c) { return c.cause; }),
+                            datasets: [{
+                                data: causeData.map(function (c) { return c.total; }),
+                                backgroundColor: palette.palette,
+                                borderWidth: 0,
+                                hoverOffset: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: "66%",
+                            plugins: {
+                                legend: {
+                                    position: "bottom",
+                                    labels: {
+                                        color: palette.text,
+                                        usePointStyle: true,
+                                        boxWidth: 8,
+                                        padding: 14
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            return " " + ctx.label + ": Rs. " + Number(ctx.raw).toLocaleString();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    window.GiveAidDashboard.registerChart(causeChart, function (chart, p) {
+                        chart.data.datasets[0].backgroundColor = p.palette;
+                    });
+                }
+            })();
+        </script>
+    }
+}

@@ -1,0 +1,88 @@
+﻿@model List<Partner>
+@{
+    ViewData["Title"] = "Our Partners";
+    var ngos = (List<Ngo>)ViewBag.Ngos;
+}
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Our partners</h2>
+        <p class="text-center text-muted mb-4">
+            Give-AID is supported by leading companies whose contributions make our work possible.
+        </p>
+
+        @if (Model.Any())
+        {
+            <div class="row g-3">
+                @foreach (var p in Model)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="partner-tile flex-column">
+                            @if (!string.IsNullOrWhiteSpace(p.LogoPath))
+                            {
+                                <img src="@p.LogoPath" alt="@p.Name logo" loading="lazy" />
+                                <span class="partner-name">@p.Name</span>
+                            }
+                            else
+                            {
+                                <span>@p.Name</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(p.WebsiteUrl))
+                            {
+                                <a class="small mt-1" href="@p.WebsiteUrl" target="_blank" rel="noopener noreferrer">Visit website</a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-center text-muted">Our partners will be listed here soon.</p>
+        }
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <h2 class="section-title">NGOs in our network</h2>
+
+        @if (ngos.Any())
+        {
+            <div class="row g-4">
+                @foreach (var n in ngos)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 program-card">
+                            <div class="card-body">
+                                <h5 class="card-title">@n.Name</h5>
+                                @if (!string.IsNullOrWhiteSpace(n.City))
+                                {
+                                    <p class="text-muted small mb-2">@n.City</p>
+                                }
+                                <p class="card-text">@n.Description</p>
+                                @if (!string.IsNullOrWhiteSpace(n.Website))
+                                {
+                                    <a href="@n.Website" target="_blank" rel="noopener noreferrer">Visit website</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-center text-muted">Associated NGOs will be listed here soon.</p>
+        }
+    </div>
+
+</section>
+
+<section class="section">
+    <div class="container text-center">
+        <h3>Is your NGO working for people in need?</h3>
+        <p class="text-muted">Ask to join the Give-AID network. Our team reviews every request before an NGO is listed.</p>
+        <a class="btn btn-register" asp-area="User" asp-controller="RegisterNgo" asp-action="Index">Register your NGO</a>
+    </div>
+</section>

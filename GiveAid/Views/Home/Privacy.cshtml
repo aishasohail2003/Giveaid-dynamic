@@ -1,0 +1,62 @@
+﻿@{
+    ViewData["Title"] = "Privacy Policy";
+}
+
+<section class="page-banner">
+    <div class="container">
+        <h1>Privacy Policy</h1>
+        <p>How Give-AID collects, uses and protects your information</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="dashboard-card about-content">
+                    <p class="text-muted mb-4">Last updated: @DateTime.Now.ToString("dd MMMM yyyy")</p>
+
+                    <h4 class="mt-4">1. Information we collect</h4>
+                    <p>
+                        When you register, donate or contact us, we collect the details you provide &mdash;
+                        such as your name, email address, phone number, city and donation information.
+                    </p>
+
+                    <h4 class="mt-4">2. How we use your information</h4>
+                    <p>
+                        We use your information to process donations, send receipts and service messages,
+                        respond to your queries and improve our programs. We never sell your personal data.
+                    </p>
+
+                    <h4 class="mt-4">3. Card details</h4>
+                    <p>
+                        Donations on this site are demonstrative. We validate card numbers in your browser
+                        and store only the card type and last four digits. Full card numbers and CVV codes
+                        are never sent to or retained by our servers.
+                    </p>
+
+                    <h4 class="mt-4">4. Sharing with partners</h4>
+                    <p>
+                        Donations are recorded against the cause you choose. Only the minimum information
+                        needed to deliver a program is shared with our verified partner NGOs.
+                    </p>
+
+                    <h4 class="mt-4">5. Your choices</h4>
+                    <p>
+                        You may review your giving history from your dashboard at any time. To request
+                        correction or removal of your personal information, please use the Contact page.
+                    </p>
+
+                    <h4 class="mt-4">6. Contact</h4>
+                    <p>
+                        Questions about this policy can be sent through our
+                        <a asp-area="User" asp-controller="Contact" asp-action="Index">Contact page</a>.
+                    </p>
+
+                    <hr class="dashboard-divider" />
+                    <a class="btn btn-register" asp-area="User" asp-controller="Home" asp-action="Index">Back to home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

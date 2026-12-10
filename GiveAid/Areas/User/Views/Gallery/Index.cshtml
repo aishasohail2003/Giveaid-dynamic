@@ -1,0 +1,57 @@
+﻿@model List<GalleryImage>
+@{
+    ViewData["Title"] = "Gallery";
+}
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Photo gallery</h2>
+
+        @if (Model.Any())
+        {
+            <div class="row g-3">
+                @foreach (var img in Model)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="#" class="gallery-link" data-bs-toggle="modal" data-bs-target="#photoModal"
+                           data-src="@img.ImagePath" data-title="@img.Title">
+                            <img class="gallery-thumb" src="@img.ImagePath" alt="@img.Title" />
+                        </a>
+                        <div class="small text-center mt-1">@img.Title</div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-center text-muted">Photos from our programs will appear here.</p>
+        }
+    </div>
+</section>
+
+<!-- Large photo window -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="photoTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="photoLarge" class="img-fluid" alt="" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Fill the modal with the clicked photo
+        document.getElementById('photoModal').addEventListener('show.bs.modal', function (event) {
+            var link = event.relatedTarget;
+            document.getElementById('photoLarge').src = link.getAttribute('data-src');
+            document.getElementById('photoLarge').alt = link.getAttribute('data-title');
+            document.getElementById('photoTitle').textContent = link.getAttribute('data-title');
+        });
+    </script>
+}

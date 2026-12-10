@@ -1,0 +1,44 @@
+﻿@model UserQuery
+@{
+    ViewData["Title"] = "Query";
+    var answered = !string.IsNullOrWhiteSpace(Model.Reply);
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <h5 class="mb-1">@Model.Subject</h5>
+            <div class="text-muted small mb-3">
+                From
+                <a asp-area="Admin" asp-controller="Members" asp-action="Details" asp-route-id="@Model.MemberId">@Model.Member?.FullName</a>
+                (@Model.Member?.Email) &middot; @Model.CreatedOn.ToString("dd MMM yyyy, hh:mm tt")
+            </div>
+            <div class="p-3 bg-light rounded" style="white-space:pre-wrap">@Model.Message</div>
+
+            @if (answered)
+            {
+                <div class="query-reply-admin mt-3">
+                    <strong>Current reply</strong>
+                    <small class="text-muted"> &middot; @Model.RepliedOn?.ToString("dd MMM yyyy, hh:mm tt")</small>
+                    <div style="white-space:pre-wrap">@Model.Reply</div>
+                </div>
+            }
+
+            <a class="btn btn-outline-secondary mt-3" asp-area="Admin" asp-controller="Queries" asp-action="Index">Back to queries</a>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="admin-card">
+            <h5 class="card-heading">@(answered ? "Update and resend the reply" : "Reply to this query")</h5>
+            <form method="post" asp-area="Admin" asp-controller="Queries" asp-action="Reply" asp-route-id="@Model.Id">
+                <div class="mb-3">
+                    <label class="form-label" for="replyText">Your reply to @Model.Member?.FullName</label>
+                    <textarea id="replyText" name="replyText" rows="8" class="form-control" maxlength="2000" required>@Model.Reply</textarea>
+                    <div class="form-text">The reply is shown in the member's Help Centre and sent to their email.</div>
+                </div>
+                <button type="submit" class="btn btn-teal">@(answered ? "Save and resend" : "Send reply")</button>
+            </form>
+        </div>
+    </div>
+</div>

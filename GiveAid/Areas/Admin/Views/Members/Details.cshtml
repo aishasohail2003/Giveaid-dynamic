@@ -1,0 +1,91 @@
+﻿@model AdminMemberDetailsViewModel
+@{
+    ViewData["Title"] = "Member profile";
+    var m = Model.Member;
+}
+
+<div class="row g-4">
+    <!-- Profile -->
+    <div class="col-lg-5">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h4 class="mb-0">@m.FullName</h4>
+                        @if (Model.IsVerifiedDonor)
+                        {
+                            <span class="badge" style="background: rgba(198,161,91,0.20); color: #7a5a1f; border: 1px solid rgba(198,161,91,0.45);">Verified Donor</span>
+                        }
+                    </div>
+                    <div class="text-muted">Registered @m.RegisteredOn.ToString("dd MMM yyyy")</div>
+                </div>
+                @if (m.IsActive)
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+                else
+                {
+
+                    <span class="badge bg-secondary">Deactivated</span>
+                }
+            </div>
+
+            <table class="table table-sm">
+                <tr><th style="width:38%">Email</th><td><a href="mailto:@m.Email">@m.Email</a></td></tr>
+                <tr><th>Phone</th><td>@m.Phone</td></tr>
+                <tr><th>City</th><td>@m.City</td></tr>
+                <tr><th>Address</th><td>@m.Address</td></tr>
+                <tr><th>Occupation</th><td>@m.Occupation</td></tr>
+                <tr><th>Organization</th><td>@m.Organization</td></tr>
+            </table>
+
+            <div class="row text-center g-2 mb-3">
+                <div class="col-4"><div class="fw-bold">@Model.Donations.Count</div><div class="small text-muted">Donations</div></div>
+                <div class="col-4"><div class="fw-bold">@Model.QueryCount</div><div class="small text-muted">Queries</div></div>
+                <div class="col-4"><div class="fw-bold">@Model.InterestCount</div><div class="small text-muted">Programs</div></div>
+            </div>
+
+            <form method="post" asp-area="Admin" asp-controller="Members" asp-action="Toggle" asp-route-id="@m.Id"
+                  asp-route-returnTo="details" class="d-inline"
+                  onsubmit="return confirm('@(m.IsActive ? "Deactivate this member? They will not be able to log in." : "Activate this member?")');">
+                <button type="submit" class="btn btn-outline-warning">@(m.IsActive ? "Deactivate member" : "Activate member")</button>
+            </form>
+            <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Members" asp-action="Index">Back</a>
+        </div>
+    </div>
+
+    <!-- Donation history -->
+    <div class="col-lg-7">
+        <div class="admin-card">
+            <h5 class="card-heading">Donation history &middot; Rs. @Model.TotalGiven.ToString("N2") in total</h5>
+            @if (Model.Donations.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr><th>Date</th><th>Cause</th><th>Transaction ID</th><th class="text-end">Amount</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in Model.Donations)
+                            {
+                                <tr>
+                                    <td>@d.DonatedOn.ToString("dd MMM yyyy")</td>
+                                    <td>@d.Cause?.Name</td>
+                                    <td>@d.TransactionRef</td>
+                                    <td class="text-end">Rs. @d.Amount.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <a asp-area="Admin" asp-controller="Donations" asp-action="Details" asp-route-id="@d.Id">Details</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">This member has not donated yet.</p>
+            }
+        </div>
+    </div>
+</div>

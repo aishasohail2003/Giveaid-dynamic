@@ -1,0 +1,109 @@
+@using GiveAid.Web.Services
+@model UserDonationAnalysis
+@{
+    ViewData["Title"] = "My Donation Analyzer";
+    var memberName = ViewData["MemberName"]?.ToString() ?? "Donor";
+    var maxTrend = Model.MonthlyTrend.Any() ? Model.MonthlyTrend.Max(x => x.Amount) : 1m;
+    if (maxTrend <= 0) maxTrend = 1m;
+}
+
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+                <span class="dashboard-eyebrow">AI Donation Analyzer</span>
+                <h2 class="mb-1 mt-1">Your Donation Insights</h2>
+                <div class="text-muted">Personalized analysis for @memberName based on your donation history.</div>
+            </div>
+            <a class="btn btn-outline-secondary" asp-area="User" asp-controller="Dashboard" asp-action="Index">Back to Dashboard</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">Total Donated</div><div class="dash-kpi-value">Rs. @Model.TotalDonated.ToString("N0")</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">Donations</div><div class="dash-kpi-value">@Model.DonationCount</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">Average Donation</div><div class="dash-kpi-value">Rs. @Model.AverageDonation.ToString("N0")</div></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">This Month</div><div class="dash-kpi-value">Rs. @Model.ThisMonthDonated.ToString("N0")</div></div></div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="glass-panel dash-card h-100">
+                    <div class="dash-card-header"><div><h5 class="dash-card-title">6-Month Giving Trend</h5><div class="dash-card-sub">Your donation amount by month</div></div></div>
+                    @foreach (var p in Model.MonthlyTrend)
+                    {
+                        var pct = maxTrend == 0 ? 0 : (int)Math.Round(p.Amount / maxTrend * 100);
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1"><span>@p.Label (@p.Count)</span><span class="fw-semibold">Rs. @p.Amount.ToString("N0")</span></div>
+                            <div class="dash-progress"><div class="dash-progress-bar" style="width:@pct%"></div></div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="glass-panel dash-card h-100">
+                    <div class="dash-card-header"><div><h5 class="dash-card-title">AI Insights</h5><div class="dash-card-sub">Automated analysis of your giving behavior</div></div></div>
+                    <ul class="mb-0 ps-3">
+                        @foreach (var insight in Model.Insights)
+                        {
+                            <li class="mb-2">@insight</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="glass-panel dash-card h-100">
+                    <div class="dash-card-header"><div><h5 class="dash-card-title">Cause Breakdown</h5><div class="dash-card-sub">Where your donations go</div></div></div>
+                    @if (Model.CauseBreakdown.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead><tr><th>Cause</th><th class="text-end">Donations</th><th class="text-end">Amount</th></tr></thead>
+                                <tbody>
+                                @foreach (var c in Model.CauseBreakdown)
+                                {
+                                    <tr><td>@c.Cause</td><td class="text-end">@c.Count</td><td class="text-end fw-semibold">Rs. @c.Amount.ToString("N0")</td></tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">No cause data yet.</div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="glass-panel dash-card h-100">
+                    <div class="dash-card-header"><div><h5 class="dash-card-title">Recent Donations</h5><div class="dash-card-sub">Your latest donation records</div></div></div>
+                    @if (Model.RecentDonations.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead><tr><th>Date</th><th>Cause</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+                                <tbody>
+                                @foreach (var d in Model.RecentDonations)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap">@d.DonatedOn.ToString("dd MMM yyyy")</td>
+                                        <td>@(d.Cause?.Name ?? "N/A")</td>
+                                        <td><span class="badge @(d.Status == "Success" ? "bg-success" : "bg-secondary")">@d.Status</span></td>
+                                        <td class="text-end fw-semibold">Rs. @d.Amount.ToString("N0")</td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">No donations found.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

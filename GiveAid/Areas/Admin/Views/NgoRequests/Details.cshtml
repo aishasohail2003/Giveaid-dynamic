@@ -1,0 +1,114 @@
+﻿@model NgoApplication
+@{
+    ViewData["Title"] = "NGO request";
+    var isPending = Model.Status == "Pending";
+    var badge = Model.Status switch
+    {
+        "Approved" => "bg-success",
+        "Rejected" => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
+
+<div class="row g-4">
+    <!-- The request -->
+    <div class="col-lg-7">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-0">@Model.OrganizationName</h4>
+                    <div class="text-muted small">Reference NGO-@Model.Id.ToString("D5") &middot; submitted @Model.SubmittedOn.ToString("dd MMM yyyy, hh:mm tt")</div>
+                </div>
+                <span class="badge @badge fs-6">@Model.Status</span>
+            </div>
+
+            <table class="table table-sm">
+                <tr><th style="width:35%">Registration number</th><td>@Model.RegistrationNumber</td></tr>
+                <tr><th>Contact person</th><td>@Model.ContactPerson</td></tr>
+                <tr><th>Email</th><td><a href="mailto:@Model.Email">@Model.Email</a></td></tr>
+                <tr><th>Phone</th><td>@Model.Phone</td></tr>
+                <tr><th>City</th><td>@Model.City</td></tr>
+                <tr><th>Address</th><td>@Model.Address</td></tr>
+                <tr>
+                    <th>Website</th>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(Model.Website))
+                        {
+                            <a href="@Model.Website" target="_blank" rel="noopener noreferrer">@Model.Website</a>
+                        }
+                    </td>
+                </tr>
+            </table>
+
+            <h6 class="card-heading mt-3">What the NGO does</h6>
+            <div class="p-3 bg-light rounded" style="white-space:pre-wrap">@Model.Description</div>
+
+            <a class="btn btn-outline-secondary mt-3" asp-area="Admin" asp-controller="NgoRequests" asp-action="Index">Back to requests</a>
+        </div>
+    </div>
+
+    <!-- Decision -->
+    <div class="col-lg-5">
+        @if (ViewBag.CityInList is false && !string.IsNullOrWhiteSpace(Model.City))
+        {
+            <div class="admin-card mb-3">
+                <h5 class="card-heading">New city</h5>
+                <p class="text-muted small mb-2">
+                    The city <strong>@Model.City</strong> is not in the city dropdown list yet.
+                    Add it so it appears in the dropdowns for NGOs and programs.
+                </p>
+                <form method="post" asp-area="Admin" asp-controller="NgoRequests" asp-action="AddCity" asp-route-id="@Model.Id">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">Add "@Model.City" to city list</button>
+                </form>
+            </div>
+        }
+
+        @if (isPending)
+        {
+            <div class="admin-card mb-3">
+                <h5 class="card-heading">Approve</h5>
+                <p class="text-muted small">
+                    The NGO is added to the network and appears on the Our Partners page straight away.
+                    A confirmation email is sent to @Model.Email.
+                </p>
+                <form method="post" asp-area="Admin" asp-controller="NgoRequests" asp-action="Approve" asp-route-id="@Model.Id"
+                      onsubmit="return confirm('Approve this NGO? It will appear on the website straight away.');">
+                    <button type="submit" class="btn btn-teal">Approve NGO</button>
+                </form>
+            </div>
+
+            <div class="admin-card">
+                <h5 class="card-heading">Reject</h5>
+                <p class="text-muted small">The reason is emailed to the NGO, so keep it clear and polite.</p>
+                <form method="post" asp-area="Admin" asp-controller="NgoRequests" asp-action="Reject" asp-route-id="@Model.Id"
+                      onsubmit="return confirm('Reject this request and email the reason to the NGO?');">
+                    <div class="mb-3">
+                        <label class="form-label" for="reason">Reason</label>
+                        <textarea id="reason" name="reason" rows="4" class="form-control" maxlength="500" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger">Reject request</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="admin-card">
+                <h5 class="card-heading">Decision</h5>
+                <table class="table table-sm mb-0">
+                    <tr><th style="width:35%">Result</th><td><span class="badge @badge">@Model.Status</span></td></tr>
+                    <tr><th>Decided on</th><td>@Model.ReviewedOn?.ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+                    <tr><th>Decided by</th><td>@Model.ReviewedBy</td></tr>
+                    @if (Model.Status == "Rejected")
+                    {
+                        <tr><th>Reason</th><td style="white-space:pre-wrap">@Model.RejectionReason</td></tr>
+                    }
+                </table>
+
+                @if (Model.Status == "Approved")
+                {
+                    <a class="btn btn-outline-secondary mt-3" asp-area="Admin" asp-controller="Ngos" asp-action="Index">See it under Associated NGOs</a>
+                }
+            </div>
+        }
+    </div>
+</div>

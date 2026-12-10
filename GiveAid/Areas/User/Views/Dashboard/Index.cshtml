@@ -1,0 +1,602 @@
+﻿@using System.Text.Json
+@model UserDashboardViewModel
+@{
+    ViewData["Title"] = "My dashboard";
+    var firstName = string.IsNullOrWhiteSpace(Model.FullName) ? "there" : Model.FullName.Split(' ')[0];
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "M" : Model.FullName.Trim()[..1].ToUpperInvariant();
+    var breakdownJson = JsonSerializer.Serialize(Model.CauseBreakdown.Select(c => new
+    {
+        name = c.CauseName,
+        amount = c.Amount,
+        count = c.Count
+    }));
+}
+
+<!-- Personalized Welcome Banner & Glass Profile Card -->
+<section class="donor-hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="dashboard-eyebrow">Donor Workspace &middot; Give-AID</span>
+                <h1 class="mt-2 mb-2" style="color: var(--beige);">Assalam-o-Alaikum, @firstName</h1>
+                <p class="mb-0" style="color: var(--beige-2); max-width: 600px;">
+                    Your generosity is making a real difference. Track your contributions, explore active
+                    causes, and join upcoming welfare programs in one place.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a class="btn btn-beige d-inline-flex align-items-center gap-2" asp-area="User" asp-controller="Donate" asp-action="Index">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+                        <span>Quick Donation</span>
+                    </a>
+                    <a class="btn btn-outline-beige" asp-area="User" asp-controller="Account" asp-action="MyDonations">Donation History</a>
+                    <a class="btn btn-outline-beige" asp-area="User" asp-controller="Dashboard" asp-action="Analyzer">AI Donation Analyzer</a>
+                    <a class="btn btn-outline-beige" asp-area="User" asp-controller="Invite" asp-action="Index">Invite Friends</a>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="donor-profile-glass">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="dashboard-avatar">@initial</div>
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                <strong class="fs-6 text-white text-truncate">@Model.FullName</strong>
+                                @if (Model.IsVerifiedDonor)
+                                {
+                                    <span class="badge" style="background: rgba(198,161,91,0.28); color: #f8e7c4; border: 1px solid rgba(198,161,91,0.45);">Verified Donor</span>
+                                }
+                            </div>
+                            <div class="small text-truncate" style="color: var(--beige-2);">@Model.Email</div>
+                        </div>
+                    </div>
+                    <div class="donor-profile-meta">
+                        <span>Member since <strong>@Model.MemberSince.ToString("MMM yyyy")</strong></span>
+                        @if (!string.IsNullOrWhiteSpace(Model.City))
+                        {
+                            <span>&middot; @Model.City</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Occupation))
+                        {
+                            <span>&middot; @Model.Occupation</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Organization))
+                        {
+                            <span>(@Model.Organization)</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section dashboard-section pt-4">
+    <div class="container">
+        <!-- Quick Navigation Pill Bar -->
+        <nav class="glass-panel dash-subnav" aria-label="Dashboard sections">
+            <a class="dash-subnav-link active" href="#overview">Overview</a>
+            <a class="dash-subnav-link" href="#qr-pass">My QR Pass</a>
+            <a class="dash-subnav-link" href="#causes">Active Causes</a>
+            <a class="dash-subnav-link" href="#history">Donation History</a>
+            <a class="dash-subnav-link" href="#ngos">Network NGOs</a>
+            <a class="dash-subnav-link" href="#events">Upcoming Events</a>
+            <a class="dash-subnav-link" href="#activity">Recent Activity</a>
+        </nav>
+
+        <!-- Key Donor Statistics -->
+        <div id="overview" class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="glass-panel glass-panel-hover dash-kpi">
+                    <div class="dash-kpi-head">
+                        <span class="dash-kpi-label">Total Donated</span>
+                        <span class="dash-kpi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                        </span>
+                    </div>
+                    <div class="dash-kpi-value tabular-nums">Rs. @Model.TotalDonated.ToString("N0")</div>
+                    <div class="dash-kpi-meta">
+                        <span>This month: Rs. @Model.DonatedThisMonth.ToString("N0")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="glass-panel glass-panel-hover dash-kpi">
+                    <div class="dash-kpi-head">
+                        <span class="dash-kpi-label">Number of Donations</span>
+                        <span class="dash-kpi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>
+                        </span>
+                    </div>
+                    <div class="dash-kpi-value tabular-nums">@Model.DonationCount</div>
+                    <div class="dash-kpi-meta">
+                        <span>
+                            @(Model.DonationCount > 0 ? $"Avg: Rs. {Model.AverageDonation:N0}" : "Ready for your first gift")
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="glass-panel glass-panel-hover dash-kpi">
+                    <div class="dash-kpi-head">
+                        <span class="dash-kpi-label">Supported Network</span>
+                        <span class="dash-kpi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" /></svg>
+                        </span>
+                    </div>
+                    <div class="dash-kpi-value tabular-nums">@Model.NgoCount NGOs</div>
+                    <div class="dash-kpi-meta">
+                        <span>@Model.CausesSupported cause(s) &middot; Top: @Model.FavouriteCause</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="glass-panel glass-panel-hover dash-kpi">
+                    <div class="dash-kpi-head">
+                        <span class="dash-kpi-label">Events &amp; Support</span>
+                        <span class="dash-kpi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /></svg>
+                        </span>
+                    </div>
+                    <div class="dash-kpi-value tabular-nums">@Model.ProgramInterests</div>
+                    <div class="dash-kpi-meta">
+                        <span>WelfareProgram interest(s) &middot; @Model.OpenQueries open quer@(Model.OpenQueries == 1 ? "y" : "ies")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donation Progress Indicators & Quick Donate -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="glass-panel dash-card">
+                    <div class="dash-card-header">
+                        <div>
+                            <h5 class="dash-card-title">Your Giving Breakdown</h5>
+                            <div class="dash-card-sub">Share of your contributions across supported causes</div>
+                        </div>
+                        <a class="dashboard-link" asp-area="User" asp-controller="Donate" asp-action="Index">Donate now</a>
+                    </div>
+
+                    @if (Model.CauseBreakdown.Any())
+                    {
+                        <div class="row align-items-center g-4">
+                            <div class="col-md-5">
+                                <div class="dash-chart-wrap dash-chart-wrap-sm">
+                                    <canvas id="donorCauseChart" aria-label="Your donations by cause"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="d-flex flex-column gap-3">
+                                    @foreach (var item in Model.CauseBreakdown)
+                                    {
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-baseline small mb-1">
+                                                <span class="fw-semibold">@item.CauseName <span class="text-muted">(@item.Count)</span></span>
+                                                <span class="tabular-nums fw-bold">Rs. @item.Amount.ToString("N0") &middot; @item.SharePercent%</span>
+                                            </div>
+                                            <div class="dash-progress">
+                                                <div class="dash-progress-bar" style="width:@item.SharePercent%"></div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="dashboard-empty py-4">
+                            <div class="dashboard-empty-icon">&#9829;</div>
+                            <p class="mb-3">Once you make your first donation, your cause breakdown and giving progress will appear here.</p>
+                            <a class="dash-quick-btn dash-quick-btn-primary" asp-area="User" asp-controller="Donate" asp-action="Index">Make your first donation</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="glass-panel dash-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="dash-card-header">
+                            <div>
+                                <h5 class="dash-card-title">Quick Donation</h5>
+                                <div class="dash-card-sub">Pick a cause to jump straight to checkout</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var cause in Model.Causes)
+                            {
+                                <a class="dashboard-chip"
+                                   asp-area="User" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id">
+                                    @cause.Name
+                                </a>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="glass-subpanel p-3 mt-4">
+                        <div class="dash-eyebrow mb-1">Impact Summary</div>
+                        <p class="small text-muted mb-2">
+                            You have supported <strong>@Model.CausesSupported</strong> cause(s) with
+                            <strong>Rs. @Model.TotalDonated.ToString("N0")</strong> across <strong>@Model.DonationCount</strong> gift(s).
+                            @if (Model.LastDonationDate.HasValue)
+                            {
+                                <text>Latest gift on @Model.LastDonationDate.Value.ToString("dd MMM yyyy").</text>
+                            }
+                        </p>
+                        <a class="dash-quick-btn dash-quick-btn-primary w-100 justify-content-center"
+                           asp-area="User" asp-controller="Donate" asp-action="Index">
+                            Donate Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Quick-Donate QR Pass -->
+        <div id="qr-pass" class="glass-panel dash-card mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-auto">
+                    <div class="qr-frame qr-frame-sm">
+                        @Html.Raw(Model.QrCodeSvg)
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                        <div>
+                            <span class="dash-eyebrow">Personal QR Pass &middot; @Model.DonorCode</span>
+                            <h5 class="dash-card-title mt-1">Scan &amp; Donate Without Re-entering Card Details</h5>
+                        </div>
+                        @if (Model.HasSavedCard)
+                        {
+                            <span class="dash-status-pill dash-status-success">
+                                @Model.SavedCardType &bull;&bull;&bull;&bull; @Model.SavedCardLast4 Linked
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="dash-status-pill dash-status-warning">Make 1 donation to link card</span>
+                        }
+                    </div>
+                    <p class="small text-muted mb-3">
+                        Scan your unique QR code from any phone camera to jump straight to your Express Donation screen—just pick a cause and enter the amount.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="dash-quick-btn dash-quick-btn-primary"
+                           asp-area="User" asp-controller="Donate" asp-action="Quick" asp-route-code="@Model.DonorCode">
+                            Open Quick Donate
+                        </a>
+                        <a class="dash-quick-btn" asp-area="User" asp-controller="Account" asp-action="QrCodeDownload">
+                            Download PNG
+                        </a>
+                        <a class="dash-quick-btn" asp-area="User" asp-controller="Account" asp-action="MyQrCode">
+                            Full QR Pass &amp; Print
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Causes & Campaigns -->
+        <div id="causes" class="glass-panel dash-card mb-4">
+            <div class="dash-card-header">
+                <div>
+                    <h5 class="dash-card-title">Active Causes &amp; Campaigns</h5>
+                    <div class="dash-card-sub">Live welfare causes open for contributions</div>
+                </div>
+                <a class="dashboard-link" asp-area="User" asp-controller="Donate" asp-action="Index">Donate to any cause</a>
+            </div>
+            @if (Model.ActiveCausesSummary.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var cause in Model.ActiveCausesSummary)
+                    {
+                        <div class="col-md-6 col-xl-4">
+                            <div class="glass-subpanel cause-campaign-card">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <h6 class="fw-bold mb-0">@cause.Name</h6>
+                                        @if (cause.UserTotal > 0)
+                                        {
+                                            <span class="dash-status-pill dash-status-success">You: Rs. @cause.UserTotal.ToString("N0")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="dash-status-pill dash-status-muted">Active</span>
+                                        }
+                                    </div>
+                                    <p class="small text-muted mb-3">
+                                        @(string.IsNullOrWhiteSpace(cause.Description) ? "Supporting communities through verified Give-AID initiatives." : cause.Description)
+                                    </p>
+                                </div>
+                                <div class="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+                                    <div class="small text-muted">
+                                        <strong class="tabular-nums">Rs. @cause.CommunityTotal.ToString("N0")</strong> raised (@cause.CommunityDonations)
+                                    </div>
+                                    <a class="btn btn-sm btn-burgundy"
+                                       asp-area="User" asp-controller="Donate" asp-action="Index" asp-route-causeId="@cause.Id">
+                                        Donate
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No active causes available right now.</p>
+            }
+        </div>
+
+        <!-- Donation History & Recent Activity -->
+        <div class="row g-4 mb-4">
+            <div id="history" class="col-lg-7">
+                <div class="glass-panel dash-card">
+                    <div class="dash-card-header">
+                        <div>
+                            <h5 class="dash-card-title">Donation History</h5>
+                            <div class="dash-card-sub">Your latest contributions &amp; receipts</div>
+                        </div>
+                        <a class="dashboard-link" asp-area="User" asp-controller="Account" asp-action="MyDonations">See all</a>
+                    </div>
+
+                    @if (Model.RecentDonations.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover dashboard-table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Cause</th>
+                                        <th class="text-end">Amount</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Receipt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var donation in Model.RecentDonations)
+                                    {
+                                        <tr>
+                                            <td class="text-nowrap small">@donation.DonatedOn.ToString("dd MMM yyyy")</td>
+                                            <td>
+                                                <strong>@donation.Cause?.Name</strong>
+                                                <div class="small text-muted">
+                                                    <a class="text-decoration-none"
+                                                       asp-area="User" asp-controller="Donate" asp-action="Success" asp-route-id="@donation.Id">
+                                                        @donation.TransactionRef
+                                                    </a>
+                                                </div>
+                                            </td>
+                                            <td class="text-end fw-bold tabular-nums text-nowrap">Rs. @donation.Amount.ToString("N0")</td>
+                                            <td><span class="dash-status-pill dash-status-success">@donation.Status</span></td>
+                                            <td class="text-end">
+                                                <a class="btn btn-sm btn-outline-teal text-nowrap"
+                                                   asp-area="User" asp-controller="Account" asp-action="DownloadReceipt"
+                                                   asp-route-id="@donation.Id" title="Download PDF receipt">
+                                                    &#8681; PDF
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="dashboard-empty">
+                            <div class="dashboard-empty-icon">&#9829;</div>
+                            <p class="mb-2">You have not donated yet. Your first gift can change a life.</p>
+                            <a class="btn btn-burgundy btn-sm" asp-area="User" asp-controller="Donate" asp-action="Index">Donate now</a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div id="activity" class="col-lg-5">
+                <div class="glass-panel dash-card">
+                    <div class="dash-card-header">
+                        <div>
+                            <h5 class="dash-card-title">Recent Activities</h5>
+                            <div class="dash-card-sub">Your donations, events &amp; support updates</div>
+                        </div>
+                    </div>
+
+                    @if (Model.RecentActivities.Any())
+                    {
+                        <div class="activity-timeline">
+                            @foreach (var act in Model.RecentActivities)
+                            {
+                                <div class="activity-item">
+                                    <span class="activity-dot" aria-hidden="true"></span>
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <strong class="small">@act.Title</strong>
+                                        <span class="dash-status-pill dash-status-muted">@act.Badge</span>
+                                    </div>
+                                    <div class="small text-muted text-truncate">@act.Detail</div>
+                                    <div class="text-muted" style="font-size: 11.5px;">@act.OccurredOn.ToString("dd MMM yyyy, hh:mm tt")</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Events & Supported Network NGOs + Support -->
+        <div class="row g-4">
+            <div id="events" class="col-lg-7">
+                <div class="glass-panel dash-card">
+                    <div class="dash-card-header">
+                        <div>
+                            <h5 class="dash-card-title">Upcoming Events &amp; Programs</h5>
+                            <div class="dash-card-sub">Ways to volunteer or participate in person</div>
+                        </div>
+                        <a class="dashboard-link" asp-area="User" asp-controller="Programs" asp-action="Index">View all</a>
+                    </div>
+                    @if (Model.UpcomingPrograms.Any())
+                    {
+                        <div class="row g-3">
+                            @foreach (var program in Model.UpcomingPrograms)
+                            {
+                                var alreadyInterested = Model.InterestedProgramIds.Contains(program.Id);
+                                <div class="col-md-6">
+                                    <div class="glass-subpanel p-3 h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                                <span class="badge badge-cat">@program.Category</span>
+                                                <span class="small fw-bold dash-date-accent">@program.EventDate.ToString("dd MMM yyyy")</span>
+                                            </div>
+                                            <h6 class="fw-bold mb-1">@program.Title</h6>
+                                            @if (!string.IsNullOrWhiteSpace(program.Location))
+                                            {
+                                                <div class="small text-muted mb-2">@program.Location</div>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(program.Description))
+                                            {
+                                                <p class="small text-muted mb-3">
+                                                    @(program.Description.Length > 95 ? program.Description[..95] + "..." : program.Description)
+                                                </p>
+                                            }
+                                        </div>
+                                        <div>
+                                            @if (alreadyInterested)
+                                            {
+                                                <span class="dash-status-pill dash-status-success">Interest registered</span>
+                                            }
+                                            else
+                                            {
+                                                <a class="btn btn-sm btn-outline-teal"
+                                                   asp-area="User" asp-controller="Programs" asp-action="Interest" asp-route-id="@program.Id">
+                                                    Take part
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No upcoming programs are scheduled right now.</p>
+                    }
+                </div>
+            </div>
+
+            <div id="ngos" class="col-lg-5">
+                <div class="glass-panel dash-card d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="dash-card-header">
+                            <div>
+                                <h5 class="dash-card-title">Associated Network NGOs</h5>
+                                <div class="dash-card-sub">@Model.NgoCount verified partner NGO(s) in the Give-AID network</div>
+                            </div>
+                            <a class="dashboard-link" asp-area="User" asp-controller="RegisterNgo" asp-action="Index">Register NGO</a>
+                        </div>
+
+                        @if (Model.AssociatedNgos.Any())
+                        {
+                            <div class="d-flex flex-column gap-2 mb-3">
+                                @foreach (var ngo in Model.AssociatedNgos)
+                                {
+                                    <div class="glass-subpanel p-3">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <strong class="small">@ngo.Name</strong>
+                                            @if (!string.IsNullOrWhiteSpace(ngo.City))
+                                            {
+                                                <span class="dash-status-pill dash-status-muted">@ngo.City</span>
+                                            }
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(ngo.Description))
+                                        {
+                                            <div class="small text-muted mt-1">@ngo.Description</div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted small">Associated NGOs will be listed here once verified.</p>
+                        }
+                    </div>
+
+                    <div class="glass-subpanel dashboard-support p-3 mt-2">
+                        <h6 class="fw-bold mb-1">Need a hand?</h6>
+                        <p class="text-muted small mb-2">
+                            @if (Model.LatestQuery == null)
+                            {
+                                <text>Have a question about donations or programs? Our support team is ready to help.</text>
+                            }
+                            else if (string.IsNullOrWhiteSpace(Model.LatestQuery.Reply))
+                            {
+                                <text>Your latest query ("@Model.LatestQuery.Subject") is awaiting a reply.</text>
+                            }
+                            else
+                            {
+                                <text>Our team replied to "@Model.LatestQuery.Subject". Open Help Centre to read it.</text>
+                            }
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-burgundy btn-sm" asp-area="User" asp-controller="HelpCentre" asp-action="Index">Help Centre</a>
+                            <a class="btn btn-outline-teal btn-sm" asp-area="User" asp-controller="Invite" asp-action="Index">Invite a friend</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @if (Model.CauseBreakdown.Any())
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <script>
+            (function () {
+                if (typeof Chart === "undefined" || !window.GiveAidDashboard) return;
+                var data = @Html.Raw(breakdownJson);
+                var canvas = document.getElementById("donorCauseChart");
+                if (!canvas || !data.length) return;
+
+                var palette = window.GiveAidDashboard.getPalette();
+                var chart = new Chart(canvas, {
+                    type: "doughnut",
+                    data: {
+                        labels: data.map(function (c) { return c.name; }),
+                        datasets: [{
+                            data: data.map(function (c) { return c.amount; }),
+                            backgroundColor: palette.palette,
+                            borderWidth: 0,
+                            hoverOffset: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "66%",
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (ctx) {
+                                        return " " + ctx.label + ": Rs. " + Number(ctx.raw).toLocaleString();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                window.GiveAidDashboard.registerChart(chart, function (c, p) {
+                    c.data.datasets[0].backgroundColor = p.palette;
+                });
+            })();
+        </script>
+    }
+}

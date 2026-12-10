@@ -1,0 +1,459 @@
+@model ZakatPageViewModel
+@{
+    ViewData["Title"] = "Zakat & Sadaqah Calculator";
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var thisYear = DateTime.Today.Year;
+
+    // The payment panel stays open when the posted card details had an error
+    var showSadaqahForm = !ViewData.ModelState.IsValid;
+}
+
+<section class="page-banner">
+    <div class="container">
+        <span class="hero-eyebrow">Obligatory &amp; Voluntary Giving</span>
+        <h1>Zakat &amp; Sadaqah Calculator</h1>
+        <p>Calculate your annual 2.5% Zakat accurately in Rupees and donate directly to a verified cause.</p>
+    </div>
+</section>
+
+<section class="section dashboard-section">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+            <!-- Left: Asset & Liability Inputs -->
+            <div class="col-lg-7">
+                <div class="glass-panel dash-card">
+                    <div class="dash-card-header">
+                        <div>
+                            <h5 class="dash-card-title">1. Enter Your Assets &amp; Liabilities (Rs.)</h5>
+                            <div class="dash-card-sub">Include assets held for one full lunar year (Hawl).</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="zakatResetBtn">Reset</button>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="zCash">Cash in hand &amp; bank accounts</label>
+                            <input type="number" min="0" step="100" class="form-control zakat-input tabular-nums" id="zCash" value="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="zGold">Gold &amp; silver market value</label>
+                            <input type="number" min="0" step="100" class="form-control zakat-input tabular-nums" id="zGold" value="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="zInvestments">Investments, shares &amp; savings</label>
+                            <input type="number" min="0" step="100" class="form-control zakat-input tabular-nums" id="zInvestments" value="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="zBusiness">Business stock &amp; money owed to you</label>
+                            <input type="number" min="0" step="100" class="form-control zakat-input tabular-nums" id="zBusiness" value="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="zDebts">Less: Short-term debts &amp; bills due</label>
+                            <input type="number" min="0" step="100" class="form-control zakat-input tabular-nums" id="zDebts" value="0" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="zNisab">Nisab threshold (Rs.)</label>
+                            <input type="number" min="0" step="100" class="form-control zakat-input tabular-nums" id="zNisab" value="180000" />
+                            <div class="form-text">Adjust to your local silver or gold Nisab rate.</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <label class="form-label mb-0" for="zSadaqah">Optional Sadaqah (voluntary charity, Rs.)</label>
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var amt in new[] { 500, 1000, 2500, 5000 })
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-teal sadaqah-preset" data-amt="@amt">
+                                        +Rs. @amt.ToString("N0")
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                        <input type="number" min="0" step="100" class="form-control zakat-input tabular-nums" id="zSadaqah" value="0" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Live Summary & Donate CTA -->
+            <div class="col-lg-5">
+                <div class="glass-panel dash-card">
+                    <div class="dash-card-header">
+                        <div>
+                            <h5 class="dash-card-title">2. Your Giving Summary</h5>
+                            <div class="dash-card-sub">Calculated live at 2.5% of net zakatable wealth</div>
+                        </div>
+                        <span class="dash-status-pill dash-status-muted" id="zNisabBadge">Enter assets</span>
+                    </div>
+
+                    <div class="glass-subpanel p-3 mb-3">
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">Total assets</span>
+                            <strong class="tabular-nums" id="zTotalAssets">Rs. 0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">Less liabilities</span>
+                            <strong class="tabular-nums" id="zTotalDebts">Rs. 0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between small pt-2 border-top">
+                            <span class="fw-semibold">Net zakatable wealth</span>
+                            <strong class="tabular-nums" id="zNetWealth">Rs. 0</strong>
+                        </div>
+                    </div>
+
+                    <div class="glass-subpanel p-3 mb-4">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">Zakat due (2.5%)</span>
+                            <strong class="tabular-nums" id="zZakatDue">Rs. 0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">Voluntary Sadaqah</span>
+                            <strong class="tabular-nums" id="zSadaqahOut">Rs. 0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-baseline pt-2 border-top">
+                            <span class="fw-bold">Total to donate</span>
+                            <span class="h4 fw-bold mb-0 tabular-nums dash-date-accent" id="zGrandTotal">Rs. 0</span>
+                        </div>
+                    </div>
+
+                    @if (isLoggedIn)
+                    {
+                        <form method="get" asp-area="User" asp-controller="Donate" asp-action="Index" id="zakatDonateForm">
+                            <div class="mb-3">
+                                <label class="form-label" for="zCauseId">Choose a cause</label>
+                                <select class="form-select" id="zCauseId" name="causeId">
+                                    @foreach (var cause in Model.Causes)
+                                    {
+                                        <option value="@cause.Id">@cause.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <input type="hidden" id="zDonateAmount" name="amount" value="0" />
+                            <button type="submit" class="btn btn-give w-100 py-2" id="zakatSubmitBtn" disabled>
+                                Donate Calculated Amount
+                            </button>
+
+                            <div class="d-flex align-items-center gap-2 my-3">
+                                <hr class="flex-grow-1 m-0" />
+                                <span class="small text-muted">or</span>
+                                <hr class="flex-grow-1 m-0" />
+                            </div>
+
+                            <button type="button" class="btn btn-outline-teal w-100 py-2" id="sadaqahSubmitBtn" disabled>
+                                Give Sadaqah
+                            </button>
+                            <div class="small text-muted text-center mt-2" id="zakatMinHint">
+                                Minimum donation on Give-AID is Rs. 100.
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            Please
+                            <a asp-area="User" asp-controller="Account" asp-action="Login"
+                               asp-route-returnUrl="@Url.Action("Index", "Zakat", new { area = "User" })">log in</a>
+                            or
+                            <a asp-area="User" asp-controller="Account" asp-action="Register">register</a>
+                            to donate Zakat or Sadaqah directly from this page.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (isLoggedIn)
+        {
+            <div class="glass-panel dash-card mt-4 @(showSadaqahForm ? "" : "d-none")" id="sadaqahPanel">
+                <div class="dash-card-header">
+                    <div>
+                        <h5 class="dash-card-title">Give Sadaqah directly</h5>
+                        <div class="dash-card-sub">
+                            Pay here without leaving this page. This is a demonstration payment; your
+                            card is saved so next time you only choose a cause and an amount.
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="closeSadaqahBtn">Close</button>
+                </div>
+
+                <form method="post" asp-area="User" asp-controller="Zakat" asp-action="GiveSadaqah" novalidate id="sadaqahForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Sadaqah.Amount" class="form-label">Sadaqah amount (Rs.)</label>
+                            <input asp-for="Sadaqah.Amount" id="sadaqahFormAmount" type="number"
+                                   min="100" step="1" class="form-control tabular-nums" />
+                            <span asp-validation-for="Sadaqah.Amount" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Sadaqah.CauseId" class="form-label">Cause</label>
+                            <select asp-for="Sadaqah.CauseId" id="sadaqahCauseId" class="form-select">
+                                <option value="">— select a cause —</option>
+                                @foreach (var cause in Model.Causes)
+                                {
+                                    <option value="@cause.Id">@cause.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Sadaqah.CauseId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @if (Model.Sadaqah.HasSavedCard)
+                    {
+                        <div class="glass-subpanel p-3 mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div>
+                                <div class="small text-muted">Saved payment method</div>
+                                <div class="fw-bold">
+                                    @Model.Sadaqah.SavedCardType &middot; &bull;&bull;&bull;&bull; @Model.Sadaqah.SavedCardLast4
+                                </div>
+                                <div class="small text-muted">@Model.Sadaqah.SavedCardHolderName</div>
+                            </div>
+                            <span class="dash-status-pill dash-status-success">No card details needed</span>
+                        </div>
+
+                        <div class="form-check mt-3">
+                            <input asp-for="Sadaqah.UseNewCard" class="form-check-input" />
+                            <label asp-for="Sadaqah.UseNewCard" class="form-check-label"></label>
+                        </div>
+                    }
+
+                    <div id="sadaqahCardFields" class="row g-3 @(Model.Sadaqah.HasSavedCard && !Model.Sadaqah.UseNewCard ? "d-none" : "")">
+                        <div class="col-md-6">
+                            <label class="form-label d-block">Card type</label>
+                            <div class="form-check form-check-inline">
+                                <input asp-for="Sadaqah.CardType" type="radio" value="Credit Card"
+                                       id="sadaqahCredit" class="form-check-input" />
+                                <label class="form-check-label" for="sadaqahCredit">Credit Card</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input asp-for="Sadaqah.CardType" type="radio" value="Debit Card"
+                                       id="sadaqahDebit" class="form-check-input" />
+                                <label class="form-check-label" for="sadaqahDebit">Debit Card</label>
+                            </div>
+                            <span asp-validation-for="Sadaqah.CardType" class="text-danger small d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Sadaqah.CardHolderName" class="form-label"></label>
+                            <input asp-for="Sadaqah.CardHolderName" class="form-control" autocomplete="cc-name" />
+                            <span asp-validation-for="Sadaqah.CardHolderName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Sadaqah.CardNumber" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="Sadaqah.CardNumber" id="CardNumber" class="form-control"
+                                       inputmode="numeric" autocomplete="cc-number"
+                                       placeholder="4242 4242 4242 4242" maxlength="23" />
+                                <span class="input-group-text card-brand" id="cardBrand">&nbsp;</span>
+                            </div>
+                            <div class="form-text text-muted" id="cardHint"></div>
+                            <span asp-validation-for="Sadaqah.CardNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-4">
+                            <label asp-for="Sadaqah.ExpiryMonth" class="form-label"></label>
+                            <select asp-for="Sadaqah.ExpiryMonth" class="form-select" autocomplete="cc-exp-month">
+                                <option value="">MM</option>
+                                @for (int m = 1; m <= 12; m++)
+                                {
+                                    <option value="@m" selected="@(m == Model.Sadaqah.ExpiryMonth)">@m.ToString("00")</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Sadaqah.ExpiryMonth" class="text-danger small"></span>
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Sadaqah.ExpiryYear" class="form-label"></label>
+                            <select asp-for="Sadaqah.ExpiryYear" class="form-select" autocomplete="cc-exp-year">
+                                <option value="">YYYY</option>
+                                @for (int y = thisYear; y <= thisYear + 15; y++)
+                                {
+                                    <option value="@y" selected="@(y == Model.Sadaqah.ExpiryYear)">@y</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Sadaqah.ExpiryYear" class="text-danger small"></span>
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Sadaqah.Cvv" class="form-label"></label>
+                            <input asp-for="Sadaqah.Cvv" id="Cvv" type="password" value="" class="form-control"
+                                   maxlength="4" inputmode="numeric" autocomplete="cc-csc" />
+                            <span asp-validation-for="Sadaqah.Cvv" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-give w-100 mt-4 py-2" id="sadaqahPayBtn">
+                        Give Sadaqah
+                    </button>
+                    <p class="text-center text-muted small mt-2 mb-0">
+                        Your card is saved with your donation so next time you only choose a cause and an amount.
+                    </p>
+                </form>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            function num(id) {
+                var val = parseFloat(document.getElementById(id).value);
+                return isNaN(val) || val < 0 ? 0 : val;
+            }
+            function fmt(amount) {
+                return "Rs. " + Math.round(amount).toLocaleString();
+            }
+
+            // Remember the last calculated values so each button can submit its own amount.
+            var currentTotal = 0;
+            var currentSadaqah = 0;
+
+            function recalculate() {
+                var assets = num("zCash") + num("zGold") + num("zInvestments") + num("zBusiness");
+                var debts = num("zDebts");
+                var net = Math.max(0, assets - debts);
+                var nisab = num("zNisab");
+                var sadaqah = num("zSadaqah");
+                var zakat = net >= nisab && net > 0 ? Math.round(net * 0.025) : 0;
+                var total = Math.round(zakat + sadaqah);
+
+                document.getElementById("zTotalAssets").textContent = fmt(assets);
+                document.getElementById("zTotalDebts").textContent = fmt(debts);
+                document.getElementById("zNetWealth").textContent = fmt(net);
+                document.getElementById("zZakatDue").textContent = fmt(zakat);
+                document.getElementById("zSadaqahOut").textContent = fmt(sadaqah);
+                document.getElementById("zGrandTotal").textContent = fmt(total);
+
+                var badge = document.getElementById("zNisabBadge");
+                if (assets === 0 && sadaqah === 0) {
+                    badge.textContent = "Enter assets";
+                    badge.className = "dash-status-pill dash-status-muted";
+                } else if (net >= nisab && net > 0) {
+                    badge.textContent = "Above Nisab (Zakat Due)";
+                    badge.className = "dash-status-pill dash-status-success";
+                } else {
+                    badge.textContent = "Below Nisab";
+                    badge.className = "dash-status-pill dash-status-warning";
+                }
+
+                currentTotal = Math.min(1000000, total);
+                currentSadaqah = Math.min(1000000, Math.round(sadaqah));
+
+                var hiddenAmt = document.getElementById("zDonateAmount");
+                var submitBtn = document.getElementById("zakatSubmitBtn");
+                var sadaqahBtn = document.getElementById("sadaqahSubmitBtn");
+
+                if (hiddenAmt) hiddenAmt.value = currentTotal;
+
+                if (submitBtn) {
+                    submitBtn.disabled = total < 100;
+                    submitBtn.textContent = total >= 100
+                        ? "Donate " + fmt(currentTotal)
+                        : "Donate Calculated Amount";
+                }
+
+                if (sadaqahBtn) {
+                    sadaqahBtn.disabled = sadaqah < 100;
+                    sadaqahBtn.textContent = sadaqah >= 100
+                        ? "Give Sadaqah " + fmt(currentSadaqah)
+                        : "Give Sadaqah";
+                }
+            }
+
+            document.querySelectorAll(".zakat-input").forEach(function (el) {
+                el.addEventListener("input", recalculate);
+            });
+
+            // Zakat still goes through the Donate page; Sadaqah is paid on this page.
+            var donateAmount = document.getElementById("zDonateAmount");
+            var zakatBtn = document.getElementById("zakatSubmitBtn");
+            var sadaqahBtn = document.getElementById("sadaqahSubmitBtn");
+
+            if (donateAmount && zakatBtn) {
+                zakatBtn.addEventListener("click", function () {
+                    donateAmount.value = currentTotal;
+                });
+            }
+
+            // Reveal the inline card form with the calculated Sadaqah amount filled in.
+            var sadaqahPanel = document.getElementById("sadaqahPanel");
+            var sadaqahFormAmount = document.getElementById("sadaqahFormAmount");
+            var sadaqahCauseId = document.getElementById("sadaqahCauseId");
+            var sadaqahPayBtn = document.getElementById("sadaqahPayBtn");
+
+            if (sadaqahBtn && sadaqahPanel) {
+                sadaqahBtn.addEventListener("click", function () {
+                    if (currentSadaqah < 100) return;
+
+                    if (sadaqahFormAmount) sadaqahFormAmount.value = currentSadaqah;
+
+                    var mainCause = document.getElementById("zCauseId");
+                    if (sadaqahCauseId && mainCause && mainCause.value) {
+                        sadaqahCauseId.value = mainCause.value;
+                    }
+
+                    sadaqahPanel.classList.remove("d-none");
+                    sadaqahPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+            }
+
+            var closeSadaqahBtn = document.getElementById("closeSadaqahBtn");
+            if (closeSadaqahBtn && sadaqahPanel) {
+                closeSadaqahBtn.addEventListener("click", function () {
+                    sadaqahPanel.classList.add("d-none");
+                });
+            }
+
+            // Saved card: hide the card fields unless a different card is chosen.
+            var sadaqahUseNewCard = document.getElementById("Sadaqah_UseNewCard");
+            var sadaqahCardFields = document.getElementById("sadaqahCardFields");
+            if (sadaqahCardFields) {
+                var syncSadaqahCardFields = function () {
+                    var show = !sadaqahUseNewCard || sadaqahUseNewCard.checked;
+                    sadaqahCardFields.classList.toggle("d-none", !show);
+                    sadaqahCardFields.querySelectorAll("input, select").forEach(function (field) {
+                        field.disabled = !show;
+                    });
+                };
+                if (sadaqahUseNewCard) {
+                    sadaqahUseNewCard.addEventListener("change", syncSadaqahCardFields);
+                }
+                syncSadaqahCardFields();
+            }
+
+            // Keep the payment button in step with the amount in the form.
+            if (sadaqahFormAmount && sadaqahPayBtn) {
+                var updateSadaqahLabel = function () {
+                    var amount = parseFloat(sadaqahFormAmount.value) || 0;
+                    sadaqahPayBtn.textContent = amount >= 100
+                        ? "Give Sadaqah " + fmt(amount)
+                        : "Give Sadaqah";
+                };
+                sadaqahFormAmount.addEventListener("input", updateSadaqahLabel);
+                updateSadaqahLabel();
+            }
+
+            document.querySelectorAll(".sadaqah-preset").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var input = document.getElementById("zSadaqah");
+                    var current = parseFloat(input.value) || 0;
+                    var add = parseFloat(btn.getAttribute("data-amt")) || 0;
+                    input.value = current + add;
+                    recalculate();
+                });
+            });
+
+            document.getElementById("zakatResetBtn").addEventListener("click", function () {
+                ["zCash", "zGold", "zInvestments", "zBusiness", "zDebts", "zSadaqah"].forEach(function (id) {
+                    document.getElementById(id).value = 0;
+                });
+                recalculate();
+            });
+
+            recalculate();
+        })();
+    </script>
+}

@@ -1,0 +1,62 @@
+﻿@model List<UserQuery>
+@{
+    ViewData["Title"] = "Member queries";
+    var filter = ViewBag.Filter as string ?? "all";
+}
+
+<div class="mb-3">
+    <a class="btn btn-sm @(filter == "all" ? "btn-teal" : "btn-outline-secondary")"
+       asp-area="Admin" asp-controller="Queries" asp-action="Index">All</a>
+    <a class="btn btn-sm @(filter == "unanswered" ? "btn-teal" : "btn-outline-secondary")"
+       asp-area="Admin" asp-controller="Queries" asp-action="Index" asp-route-filter="unanswered">Unanswered</a>
+</div>
+
+<div class="admin-card">
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Member</th><th>Subject</th><th>Asked</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var q in Model)
+                    {
+                        <tr>
+                            <td>
+                                @q.Member?.FullName
+                                <div class="small text-muted">@q.Member?.Email</div>
+                            </td>
+                            <td>@q.Subject</td>
+                            <td>@q.CreatedOn.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                @if (string.IsNullOrWhiteSpace(q.Reply))
+                                {
+                                    <span class="badge bg-warning text-dark">Unanswered</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-success">Answered</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Queries"
+                                   asp-action="Details" asp-route-id="@q.Id">@(string.IsNullOrWhiteSpace(q.Reply) ? "Reply" : "View")</a>
+                                <form method="post" asp-area="Admin" asp-controller="Queries" asp-action="Delete"
+                                      asp-route-id="@q.Id" class="d-inline"
+                                      onsubmit="return confirm('Delete this query?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-0">@(filter == "unanswered" ? "All queries have been answered." : "No queries yet.")</p>
+    }
+</div>

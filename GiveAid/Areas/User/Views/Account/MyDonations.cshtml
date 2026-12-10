@@ -1,0 +1,81 @@
+﻿@model List<Donation>
+@{
+    ViewData["Title"] = "My donations";
+    var total = Model.Sum(d => d.Amount);
+}
+
+<section class="section">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <span class="dashboard-eyebrow">Your giving history</span>
+                <h2 class="page-heading mt-1 mb-1">My donations</h2>
+                <p class="text-muted mb-0">
+                    @Model.Count donation(s) &middot; <strong>Rs. @total.ToString("N0")</strong> contributed
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-teal" asp-area="User" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <a class="btn btn-register" asp-area="User" asp-controller="Donate" asp-action="Index">Donate again</a>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="dashboard-card">
+                <div class="table-responsive">
+                    <table class="table dashboard-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Cause</th>
+                                <th class="text-end">Amount</th>
+                                <th>Reference</th>
+                                <th>Status</th>
+                                <th class="text-end">Receipt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var donation in Model)
+                            {
+                                <tr>
+                                    <td>@donation.DonatedOn.ToString("dd MMM yyyy")</td>
+                                    <td><strong>@donation.Cause?.Name</strong></td>
+                                    <td class="text-end">Rs. @donation.Amount.ToString("N2")</td>
+                                    <td>
+                                        <a asp-area="User" asp-controller="Donate" asp-action="Success" asp-route-id="@donation.Id">
+                                            @donation.TransactionRef
+                                        </a>
+                                    </td>
+                                    <td><span class="badge dashboard-badge">@donation.Status</span></td>
+                                    <td class="text-end">
+                                        @if (string.Equals(donation.Status, "Success", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <a class="btn btn-sm btn-outline-teal text-nowrap"
+                                               asp-area="User" asp-controller="Account" asp-action="DownloadReceipt"
+                                               asp-route-id="@donation.Id" title="Download PDF receipt">
+                                                &#8681; PDF
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">&mdash;</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="auth-card text-center">
+                <div class="dashboard-empty-icon">&#9829;</div>
+                <p class="text-muted mb-3">You have not made a donation yet.</p>
+                <a class="btn btn-register" asp-area="User" asp-controller="Donate" asp-action="Index">Make a donation</a>
+            </div>
+        }
+    </div>
+</section>

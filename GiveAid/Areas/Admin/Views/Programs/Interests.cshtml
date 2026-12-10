@@ -1,0 +1,53 @@
+﻿@model AdminProgramInterestsViewModel
+@{
+    ViewData["Title"] = "Interested members";
+}
+
+<div class="admin-card mb-3">
+    <h5 class="mb-1">@Model.Program.Title</h5>
+    <div class="text-muted small">
+        @Model.Program.Category &middot; @Model.Program.EventDate.ToString("dd MMM yyyy")
+        @if (!string.IsNullOrWhiteSpace(Model.Program.Location))
+        {
+            <text> &middot; @Model.Program.Location</text>
+        }
+    </div>
+</div>
+
+<div class="admin-card">
+    <h5 class="card-heading">@Model.Interests.Count member(s) want to take part</h5>
+
+    @if (Model.Interests.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Member</th><th>Contact</th><th>Message</th><th>Sent</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Interests)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-area="Admin" asp-controller="Members" asp-action="Details" asp-route-id="@i.MemberId">@i.Member?.FullName</a>
+                                <div class="small text-muted">@i.Member?.City</div>
+                            </td>
+                            <td>
+                                <a href="mailto:@i.Member?.Email">@i.Member?.Email</a>
+                                <div class="small text-muted">@i.Member?.Phone</div>
+                            </td>
+                            <td style="white-space:pre-wrap">@i.Message</td>
+                            <td>@i.SubmittedOn.ToString("dd MMM yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-0">Nobody has shown interest yet.</p>
+    }
+
+    <a class="btn btn-outline-secondary mt-3" asp-area="Admin" asp-controller="Programs" asp-action="Index">Back to programs</a>
+</div>

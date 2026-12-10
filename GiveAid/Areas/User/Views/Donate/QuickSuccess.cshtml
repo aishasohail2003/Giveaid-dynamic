@@ -1,0 +1,32 @@
+@model Donation
+@{
+    ViewData["Title"] = "Thank you";
+}
+
+<section class="section dashboard-section">
+    <div class="container">
+        <div class="auth-card auth-card-wide text-center">
+            <div class="success-icon">&#10003;</div>
+            <span class="dash-eyebrow">Express QR Donation Complete</span>
+            <h2 class="auth-title mt-1">Thank you, @Model.Member?.FullName!</h2>
+            <p class="text-muted">Your donation was processed using the card you selected, and a receipt has been emailed to you.</p>
+
+            <table class="table receipt-table text-start mt-4">
+                <tr><th>Transaction ID</th><td>@Model.TransactionRef</td></tr>
+                <tr><th>Date</th><td>@Model.DonatedOn.ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+                <tr><th>Cause</th><td>@Model.Cause?.Name</td></tr>
+                <tr><th>Card</th><td>@Model.CardType &middot; ending in @Model.CardLast4</td></tr>
+                <tr><th>Amount</th><td><strong class="tabular-nums">Rs. @Model.Amount.ToString("N2")</strong></td></tr>
+                <tr><th>Status</th><td><span class="dash-status-pill dash-status-success">@Model.Status</span></td></tr>
+            </table>
+
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                <a class="btn btn-register" asp-area="User" asp-controller="Donate" asp-action="Quick" asp-route-code="@Model.Member?.DonorCode">
+                    Donate again via QR
+                </a>
+                <a class="btn btn-outline-teal" asp-area="User" asp-controller="Dashboard" asp-action="Index">My dashboard</a>
+                <a class="btn btn-outline-teal" asp-area="User" asp-controller="Account" asp-action="MyDonations">My donations</a>
+            </div>
+        </div>
+    </div>
+</section>

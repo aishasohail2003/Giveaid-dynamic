@@ -1,0 +1,90 @@
+﻿@model List<AdminCauseRow>
+@{
+    ViewData["Title"] = "Causes & Campaigns";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">Causes appear on the donation form and as visual campaigns on the home page.</p>
+    <a class="btn btn-teal" asp-area="Admin" asp-controller="Causes" asp-action="Create">Add cause</a>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Campaign / Cause</th>
+                    <th class="text-end">Donations</th>
+                    <th class="text-end">Raised / Goal</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrWhiteSpace(c.ImagePath))
+                                {
+                                    <img src="@c.ImagePath" alt="@c.Name"
+                                         style="width:56px;height:38px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+                                }
+                                <div>
+                                    <strong>@c.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(c.Description))
+                                    {
+                                        <div class="small text-muted">@c.Description</div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end tabular-nums">@c.DonationCount</td>
+                        <td class="text-end tabular-nums" style="min-width:170px;">
+                            <div class="fw-semibold">Rs. @c.Total.ToString("N0")</div>
+                            @if (c.GoalAmount is > 0)
+                            {
+                                <div class="small text-muted">of Rs. @c.GoalAmount.Value.ToString("N0") (@c.ProgressPercent%)</div>
+                                <div class="dash-progress mt-1">
+                                    <div class="dash-progress-bar" style="width:@c.ProgressPercent%"></div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="small text-muted">No goal set</div>
+                            }
+                        </td>
+                        <td>
+                            @if (c.IsActive)
+                            {
+                                <span class="dash-status-pill dash-status-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="dash-status-pill dash-status-muted">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Causes"
+                               asp-action="Edit" asp-route-id="@c.Id">Edit</a>
+
+                            <form method="post" asp-area="Admin" asp-controller="Causes" asp-action="Toggle"
+                                  asp-route-id="@c.Id" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                    @(c.IsActive ? "Deactivate" : "Activate")
+                                </button>
+                            </form>
+
+                            <form method="post" asp-area="Admin" asp-controller="Causes" asp-action="Delete"
+                                  asp-route-id="@c.Id" class="d-inline"
+                                  onsubmit="return confirm('Delete this cause permanently?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

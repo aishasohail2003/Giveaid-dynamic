@@ -1,0 +1,141 @@
+﻿@model ContactViewModel
+@{
+    ViewData["Title"] = "Contact us";
+}
+
+<!-- Page banner -->
+<section class="page-banner">
+    <div class="container">
+        <h1>Contact us</h1>
+        <p>Questions about donating, volunteering or partnering? We would love to hear from you.</p>
+    </div>
+</section>
+
+<section class="section">
+    <style>
+        .contact-glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.45); box-shadow: 0 16px 40px rgba(0,0,0,0.08); }
+        .contact-glass-sm { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.45); box-shadow: 0 12px 30px rgba(0,0,0,0.06); }
+        [data-theme="dark"] .contact-glass, [data-theme="dark"] .contact-glass-sm { background: rgba(30, 41, 59, 0.60); border-color: rgba(255,255,255,0.12); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+    </style>
+    <div class="container">
+        <div class="row g-4">
+            <!-- Contact details -->
+            <div class="col-lg-4">
+                <div class="dashboard-card p-4 mb-4 contact-glass-sm">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:42px;height:42px;background:rgba(73,48,71,0.12);color:#493047;font-weight:700;">&#9993;</span>
+                        <div>
+                            <div class="fw-bold">Email us</div>
+                            <div class="text-muted small">info@giveaid.org</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard-card p-4 mb-4 contact-glass-sm">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:42px;height:42px;background:rgba(73,48,71,0.12);color:#493047;font-weight:700;">&#9742;</span>
+                        <div>
+                            <div class="fw-bold">Call us</div>
+                            <div class="text-muted small">+92 300 0000000</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard-card p-4 mb-4 contact-glass-sm">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:42px;height:42px;background:rgba(73,48,71,0.12);color:#493047;font-weight:700;">&#9906;</span>
+                        <div>
+                            <div class="fw-bold">Visit us</div>
+                            <div class="text-muted small">Give-AID Head Office, Karachi, Pakistan</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard-card p-4 contact-glass-sm">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:42px;height:42px;background:rgba(73,48,71,0.12);color:#493047;font-weight:700;">&#128337;</span>
+                        <div>
+                            <div class="fw-bold">Working hours</div>
+                            <div class="text-muted small">Monday to Saturday<br />9:00 AM to 6:00 PM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact form -->
+            <div class="col-lg-8">
+                <div class="dashboard-card p-4 p-md-5 contact-glass">
+                    <span class="dash-eyebrow">Get in touch</span>
+                    <h4 class="mb-1 mt-1">Send us a message</h4>
+                    <p class="text-muted">We usually reply within one working day.</p>
+
+                    <form id="contactForm" method="post" asp-area="User" asp-controller="Contact" asp-action="Index" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- Honeypot: hidden from people, bots fill it in -->
+                        <div class="hp-field" aria-hidden="true">
+                            <label for="Website">Leave this field empty</label>
+                            <input asp-for="Website" tabindex="-1" autocomplete="off" />
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="Name" class="form-label"></label>
+                                <input asp-for="Name" class="form-control" autocomplete="name" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Topic" class="form-label"></label>
+                                <select asp-for="Topic" class="form-select"
+                                        asp-items="@(ContactViewModel.Topics.Select(t => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(t, t)))">
+                                </select>
+                                <span asp-validation-for="Topic" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-8">
+                                <label asp-for="Subject" class="form-label"></label>
+                                <input asp-for="Subject" class="form-control" />
+                                <span asp-validation-for="Subject" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Message" class="form-label"></label>
+                                <textarea asp-for="Message" rows="6" class="form-control" maxlength="2000"></textarea>
+                                <div class="d-flex justify-content-between">
+                                    <span asp-validation-for="Message" class="text-danger small"></span>
+                                    <small class="text-muted ms-auto"><span id="charCount">0</span> / 2000</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="sendBtn" class="btn btn-register mt-4 px-4">Send message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('contactForm');
+            var button = document.getElementById('sendBtn');
+            var message = document.getElementById('Message');
+            var counter = document.getElementById('charCount');
+
+            // Live character counter
+            function updateCount() { counter.textContent = message.value.length; }
+            message.addEventListener('input', updateCount);
+            updateCount();
+
+            // After the first valid click, disable the button so the message cannot be sent twice
+            form.addEventListener('submit', function () {
+                if ($(form).valid()) {
+                    button.disabled = true;
+                    button.textContent = 'Sending...';
+                }
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,31 @@
+﻿@model ContactMessage
+@{
+    ViewData["Title"] = "Message";
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="admin-card">
+            <h5 class="mb-1">@Model.Subject</h5>
+            <div class="text-muted small mb-3">
+                From <strong>@Model.Name</strong> (@Model.Email) &middot; @Model.SentOn.ToString("dd MMM yyyy, hh:mm tt")
+            </div>
+            <div class="p-3 bg-light rounded" style="white-space:pre-wrap">@Model.Message</div>
+
+            <a class="btn btn-outline-secondary mt-3" asp-area="Admin" asp-controller="Messages" asp-action="Index">Back to messages</a>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="admin-card">
+            <h5 class="card-heading">Reply by email</h5>
+            <form method="post" asp-area="Admin" asp-controller="Messages" asp-action="Reply" asp-route-id="@Model.Id">
+                <div class="mb-3">
+                    <label class="form-label" for="replyText">Your reply to @Model.Name</label>
+                    <textarea id="replyText" name="replyText" rows="7" class="form-control" maxlength="2000" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-teal">Send reply</button>
+            </form>
+        </div>
+    </div>
+</div>

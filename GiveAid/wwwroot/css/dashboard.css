@@ -1,0 +1,775 @@
+/* ==========================================================================
+   Give-AID Shared SaaS Glassmorphism Dashboard Styles (Admin & User/Donor)
+   Uses theme variables from admin.css / site.css / glass-theme.css
+   ========================================================================== */
+
+/* ---------- Core Glass Surface & Transitions ---------- */
+.glass-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: var(--glass-shadow), var(--glass-highlight);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color var(--theme-ease);
+}
+
+.glass-panel-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
+}
+
+.glass-subpanel {
+    background: var(--glass-bg-subtle);
+    border: 1px solid var(--glass-edge);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.glass-subpanel:hover {
+    border-color: rgba(178, 138, 72, 0.45);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Admin Sidebar Enhancements ---------- */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 18px 18px 20px;
+    border-bottom: 1px solid rgba(248, 244, 238, 0.12);
+}
+
+.sidebar-header .sidebar-brand {
+    padding: 0;
+    border-bottom: 0;
+    font-size: 21px;
+}
+
+.sidebar-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(248, 244, 238, 0.2);
+    background: rgba(248, 244, 238, 0.08);
+    color: var(--beige);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.sidebar-close-btn:hover {
+    background: rgba(248, 244, 238, 0.18);
+}
+
+.sidebar-nav {
+    padding: 10px 0 24px;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 3px 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border-left: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.sidebar-nav a .nav-link-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sidebar-nav a .nav-link-left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-nav a svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    opacity: 0.82;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.sidebar-nav a:hover svg,
+.sidebar-nav a.active svg {
+    opacity: 1;
+    color: var(--gold);
+}
+
+.sidebar-nav a.active {
+    background: linear-gradient(90deg, rgba(178, 138, 72, 0.22), rgba(248, 244, 238, 0.10));
+    border: 1px solid rgba(178, 138, 72, 0.35);
+    box-shadow: inset 3px 0 0 var(--gold), 0 4px 12px rgba(0, 0, 0, 0.16);
+    font-weight: 600;
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 6, 11, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1025;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+/* ---------- Admin Topbar Controls ---------- */
+.topbar-menu-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-bg-strong);
+    color: var(--burgundy);
+}
+
+[data-theme="dark"] .topbar-menu-btn {
+    color: var(--beige);
+}
+
+.topbar-icon-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-bg-strong);
+    color: var(--ink);
+    box-shadow: var(--glass-highlight);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.topbar-icon-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold);
+    color: var(--burgundy);
+}
+
+[data-theme="dark"] .topbar-icon-btn:hover {
+    color: var(--gold);
+}
+
+.topbar-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--burgundy);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--page-bg);
+}
+
+.notif-dropdown {
+    width: 310px;
+    max-width: calc(100vw - 24px);
+    padding: 10px;
+}
+
+.notif-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 13px;
+    transition: background-color 0.15s ease;
+}
+
+.notif-item:hover {
+    background: var(--accent-soft);
+    color: var(--ink);
+}
+
+.admin-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 12px 4px 5px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-bg-strong);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: var(--glass-highlight);
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.admin-profile-btn:hover {
+    border-color: var(--gold);
+    color: var(--ink);
+}
+
+.admin-profile-btn::after {
+    margin-left: 2px;
+}
+
+/* ---------- Avatars & Badges ---------- */
+.dash-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+    color: var(--beige);
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 3px 10px rgba(43, 9, 20, 0.18);
+}
+
+.dash-avatar-lg {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    font-size: 20px;
+    border: 2px solid rgba(178, 138, 72, 0.45);
+}
+
+.dash-avatar-gold {
+    background: linear-gradient(135deg, var(--gold), #8e692c);
+    color: #fff;
+}
+
+.dash-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+.dash-status-success {
+    background: rgba(63, 107, 83, 0.14);
+    color: #26593e;
+    border: 1px solid rgba(63, 107, 83, 0.28);
+}
+
+.dash-status-warning {
+    background: rgba(178, 138, 72, 0.16);
+    color: #845e1b;
+    border: 1px solid rgba(178, 138, 72, 0.35);
+}
+
+.dash-status-muted {
+    background: var(--accent-soft);
+    color: var(--muted);
+    border: 1px solid var(--glass-edge);
+}
+
+[data-theme="dark"] .dash-status-success {
+    background: rgba(63, 107, 83, 0.28);
+    color: #bfe8d1;
+    border-color: rgba(151, 214, 179, 0.3);
+}
+
+[data-theme="dark"] .dash-status-warning {
+    background: rgba(178, 138, 72, 0.22);
+    color: #f6ddb0;
+    border-color: rgba(246, 221, 176, 0.3);
+}
+
+/* ---------- Welcome & Profile Header ---------- */
+.dash-welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 24px 26px;
+}
+
+.dash-welcome::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 92% 15%, rgba(178, 138, 72, 0.20), transparent 36%),
+        radial-gradient(circle at 8% 95%, rgba(109, 27, 49, 0.08), transparent 40%);
+    pointer-events: none;
+}
+
+.dash-welcome > * {
+    position: relative;
+    z-index: 1;
+}
+
+.dash-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--burgundy-soft);
+}
+
+[data-theme="dark"] .dash-eyebrow {
+    color: #e7c9a2;
+}
+
+/* ---------- KPI Stat Cards ---------- */
+.dash-kpi {
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.dash-kpi::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--burgundy), var(--gold));
+    opacity: 0.88;
+}
+
+.dash-kpi-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dash-kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+}
+
+.dash-kpi-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--burgundy);
+    border: 1px solid var(--glass-edge);
+}
+
+[data-theme="dark"] .dash-kpi-icon {
+    background: rgba(178, 138, 72, 0.16);
+    color: #f0cf8e;
+    border-color: rgba(248, 244, 238, 0.14);
+}
+
+.dash-kpi-icon svg {
+    width: 19px;
+    height: 19px;
+}
+
+.dash-kpi-value {
+    font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--burgundy-dark);
+    margin: 10px 0 4px;
+    line-height: 1.15;
+}
+
+[data-theme="dark"] .dash-kpi-value {
+    color: #fbf7f2;
+}
+
+.dash-kpi-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* ---------- Quick Action Pills ---------- */
+.dash-quick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-bg-strong);
+    color: var(--ink);
+    box-shadow: var(--glass-highlight);
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.dash-quick-btn svg {
+    width: 15px;
+    height: 15px;
+    color: var(--burgundy);
+}
+
+[data-theme="dark"] .dash-quick-btn svg {
+    color: var(--gold);
+}
+
+.dash-quick-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold);
+    background: var(--burgundy);
+    color: #fff;
+}
+
+.dash-quick-btn:hover svg {
+    color: var(--gold);
+}
+
+.dash-quick-btn-primary {
+    background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+    border-color: transparent;
+    color: #fff;
+}
+
+.dash-quick-btn-primary svg {
+    color: var(--gold);
+}
+
+.dash-quick-btn-primary:hover {
+    background: linear-gradient(135deg, var(--burgundy-dark), var(--burgundy-deep));
+    color: #fff;
+}
+
+/* ---------- Card Headers & Charts ---------- */
+.dash-card {
+    padding: 22px;
+    height: 100%;
+}
+
+.dash-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.dash-card-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--burgundy-dark);
+    margin: 0;
+}
+
+[data-theme="dark"] .dash-card-title {
+    color: #f8f4ee;
+}
+
+.dash-card-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.dash-chart-wrap {
+    position: relative;
+    height: 270px;
+    width: 100%;
+}
+
+.dash-chart-wrap-sm {
+    height: 230px;
+}
+
+/* ---------- Progress Bars ---------- */
+.dash-progress {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    overflow: hidden;
+}
+
+[data-theme="dark"] .dash-progress {
+    background: rgba(248, 244, 238, 0.12);
+}
+
+.dash-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--burgundy), var(--gold));
+    transition: width 0.5s ease;
+}
+
+/* ---------- List Rows (Users, NGOs, Activities) ---------- */
+.dash-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    transition: background-color 0.15s ease;
+}
+
+.dash-list-item + .dash-list-item {
+    border-top: 1px solid var(--line);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.dash-list-item:hover {
+    background: var(--accent-soft);
+}
+
+/* ---------- Activity Timeline ---------- */
+.activity-timeline {
+    position: relative;
+    padding-left: 22px;
+}
+
+.activity-timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: var(--line);
+}
+
+.activity-item {
+    position: relative;
+    padding-bottom: 16px;
+}
+
+.activity-item:last-child {
+    padding-bottom: 0;
+}
+
+.activity-dot {
+    position: absolute;
+    left: -20px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--burgundy);
+    border: 2px solid var(--page-bg);
+    box-shadow: 0 0 0 2px var(--gold);
+}
+
+/* ---------- User Dashboard Hero & Subnav ---------- */
+.donor-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 46px 0 42px;
+    background:
+        radial-gradient(circle at 88% 12%, rgba(198, 161, 91, 0.28) 0, transparent 34%),
+        radial-gradient(circle at 12% 90%, rgba(255, 255, 255, 0.08) 0, transparent 28%),
+        linear-gradient(128deg, var(--burgundy) 0%, var(--burgundy-dark) 58%, var(--burgundy-deep) 100%);
+    color: var(--beige);
+}
+
+.donor-profile-glass {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(248, 244, 238, 0.24);
+    border-radius: 16px;
+    padding: 20px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 14px 36px rgba(20, 4, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: var(--beige);
+}
+
+.donor-profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 12.5px;
+    color: var(--beige-2);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(248, 244, 238, 0.16);
+}
+
+.dash-subnav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px;
+    margin-bottom: 24px;
+    scrollbar-width: none;
+}
+
+.dash-subnav::-webkit-scrollbar {
+    display: none;
+}
+
+.dash-subnav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-subnav-link:hover,
+.dash-subnav-link.active {
+    background: var(--burgundy);
+    color: #fff;
+}
+
+/* ---------- Cause / Campaign & NGO Cards ---------- */
+.cause-campaign-card {
+    padding: 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ngo-mini-card {
+    padding: 16px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.dash-date-accent {
+    color: var(--burgundy);
+}
+
+[data-theme="dark"] .dash-date-accent {
+    color: #e7c9a2;
+}
+
+[data-theme="dark"] .dash-subnav-link {
+    color: #f3ebe4;
+}
+
+[data-theme="dark"] .dash-subnav-link:hover,
+[data-theme="dark"] .dash-subnav-link.active {
+    background: var(--burgundy);
+    color: #fff;
+}
+
+/* ---------- Personal QR Code Frame ---------- */
+.qr-frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid var(--glass-edge);
+    box-shadow: 0 8px 22px rgba(43, 9, 20, 0.08);
+    max-width: 210px;
+}
+
+.qr-frame svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.qr-frame-sm {
+    max-width: 138px;
+    padding: 8px;
+    border-radius: 12px;
+}
+
+/* ---------- Responsive Polish ---------- */
+@media (max-width: 991.98px) {
+    .sidebar {
+        box-shadow: 12px 0 36px rgba(16, 4, 9, 0.45);
+    }
+
+    .dash-welcome {
+        padding: 20px;
+    }
+
+    .dash-chart-wrap {
+        height: 235px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .dash-card {
+        padding: 18px 16px;
+    }
+
+    .dash-kpi {
+        padding: 16px;
+    }
+
+    .donor-hero {
+        padding: 34px 0 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-panel,
+    .glass-subpanel,
+    .dash-quick-btn,
+    .topbar-icon-btn,
+    .dash-progress-bar {
+        transition: none;
+    }
+
+    .glass-panel-hover:hover,
+    .dash-quick-btn:hover,
+    .topbar-icon-btn:hover {
+        transform: none;
+    }
+}

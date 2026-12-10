@@ -1,0 +1,36 @@
+﻿@model InviteViewModel
+@{
+    ViewData["Title"] = "Invite friends";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="auth-card auth-card-wide">
+            <h2 class="auth-title">Invite a friend to join the cause</h2>
+            <p class="text-muted text-center">
+                We will email your friend an invitation with a link to register.
+            </p>
+
+            <form method="post" asp-area="User" asp-controller="Invite" asp-action="Index" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FriendName" class="form-label"></label>
+                        <input asp-for="FriendName" class="form-control" />
+                        <span asp-validation-for="FriendName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FriendEmail" class="form-label"></label>
+                        <input asp-for="FriendEmail" type="email" class="form-control" />
+                        <span asp-validation-for="FriendEmail" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="PersonalMessage" class="form-label"></label>
+                        <textarea asp-for="PersonalMessage" rows="4" class="form-control"></textarea>
+                        <span asp-validation-for="PersonalMessage" class="text-danger small"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-register mt-4">Send invitation</button>
+            </form>
+        </div>
+    </div>
+</section>

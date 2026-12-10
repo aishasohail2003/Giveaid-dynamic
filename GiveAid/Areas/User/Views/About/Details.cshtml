@@ -1,0 +1,31 @@
+﻿@model AboutPage
+@{
+    ViewData["Title"] = Model.Title;
+    var allPages = (List<AboutPage>)ViewBag.AllPages;
+}
+
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Side menu of all About pages -->
+            <div class="col-lg-3">
+                <div class="list-group about-menu">
+                    @foreach (var p in allPages)
+                    {
+                        <a class="list-group-item list-group-item-action @(p.Slug == Model.Slug ? "active" : "")"
+                           asp-area="User" asp-controller="About" asp-action="Details" asp-route-id="@p.Slug">@p.Title</a>
+                    }
+                </div>
+            </div>
+
+            <!-- Page content -->
+            <div class="col-lg-9">
+                <h2 class="mb-3 page-heading">@Model.Title</h2>
+                <div class="about-content">
+                    @Html.Raw(Model.Content)
+                </div>
+                <p class="text-muted small mt-4">Last updated @Model.UpdatedOn.ToString("dd MMM yyyy")</p>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,24 @@
+﻿@{
+    ViewData["Title"] = "Request received";
+    var reference = ViewBag.Reference as string;
+}
+
+<section class="section">
+    <div class="container">
+        <div class="auth-card auth-card-wide text-center">
+            <div class="success-icon">&#10003;</div>
+            <h2 class="auth-title">Request received</h2>
+
+            <p class="mb-1">Your reference number</p>
+            <p><strong>@reference</strong></p>
+            <p><span class="badge bg-warning text-dark fs-6">Status: Pending review</span></p>
+
+            <p class="text-muted">
+                Our team will review your request and email you the decision.
+                Your NGO will appear on the website only after it has been approved.
+            </p>
+
+            <a class="btn btn-register" asp-area="User" asp-controller="Home" asp-action="Index">Back to home</a>
+        </div>
+    </div>
+</section>

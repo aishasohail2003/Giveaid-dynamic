@@ -1,0 +1,32 @@
+﻿@model Donation
+@{
+    ViewData["Title"] = "Thank you";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="auth-card auth-card-wide text-center">
+            <div class="success-icon">&#10003;</div>
+            <h2 class="auth-title">Thank you for your donation!</h2>
+            <p class="text-muted">A receipt has also been sent to your email address.</p>
+
+            <table class="table receipt-table text-start mt-4">
+                <tr><th>Transaction ID</th><td>@Model.TransactionRef</td></tr>
+                <tr><th>Date</th><td>@Model.DonatedOn.ToString("dd MMM yyyy, hh:mm tt")</td></tr>
+                <tr><th>Cause</th><td>@Model.Cause?.Name</td></tr>
+                <tr><th>Card</th><td>@Model.CardType &middot; ending in @Model.CardLast4</td></tr>
+                <tr><th>Amount</th><td><strong>Rs. @Model.Amount.ToString("N2")</strong></td></tr>
+                <tr><th>Status</th><td><span class="badge bg-success">@Model.Status</span></td></tr>
+            </table>
+
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                <a class="btn btn-register" asp-area="User" asp-controller="Account" asp-action="DownloadReceipt" asp-route-id="@Model.Id">
+                    &#8681; Download receipt (PDF)
+                </a>
+                <a class="btn btn-outline-teal" asp-area="User" asp-controller="Account" asp-action="MyQrCode">View My QR Pass</a>
+                <a class="btn btn-outline-teal" asp-area="User" asp-controller="Account" asp-action="MyDonations">My donations</a>
+                <a class="btn btn-outline-teal" asp-area="User" asp-controller="Invite" asp-action="Index">Invite a friend</a>
+            </div>
+        </div>
+    </div>
+</section>

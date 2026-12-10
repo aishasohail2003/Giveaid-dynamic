@@ -1,0 +1,112 @@
+@using GiveAid.Web.Services
+@model AdminDonationAnalysis
+@{
+    ViewData["Title"] = "Donation Analyzer";
+    var maxTrend = Model.MonthlyTrend.Any() ? Model.MonthlyTrend.Max(x => x.Amount) : 1m;
+    if (maxTrend <= 0) maxTrend = 1m;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h4 class="mb-1">AI Donation Analyzer</h4>
+        <div class="text-muted small">Platform-wide donation analysis across all users, causes, and transactions.</div>
+    </div>
+    <span class="dash-status-pill dash-status-success">@Model.DonorCount donor(s) · @Model.DonationCount donation(s)</span>
+</div>
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">Total Raised</div><div class="dash-kpi-value">Rs. @Model.TotalDonated.ToString("N0")</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">Donations</div><div class="dash-kpi-value">@Model.DonationCount</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">Donors</div><div class="dash-kpi-value">@Model.DonorCount</div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="glass-panel dash-kpi"><div class="dash-kpi-label">Avg Donation</div><div class="dash-kpi-value">Rs. @Model.AverageDonation.ToString("N0")</div></div></div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="glass-panel dash-card h-100">
+            <div class="dash-card-header"><div><h5 class="dash-card-title">6-Month Trend</h5><div class="dash-card-sub">All successful donations by month</div></div></div>
+            @foreach (var p in Model.MonthlyTrend)
+            {
+                var pct = maxTrend == 0 ? 0 : (int)Math.Round(p.Amount / maxTrend * 100);
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1"><span>@p.Label (@p.Count)</span><span class="fw-semibold">Rs. @p.Amount.ToString("N0")</span></div>
+                    <div class="dash-progress"><div class="dash-progress-bar" style="width:@pct%"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="glass-panel dash-card h-100">
+            <div class="dash-card-header"><div><h5 class="dash-card-title">AI Insights</h5><div class="dash-card-sub">Automated platform donation insights</div></div></div>
+            <ul class="mb-0 ps-3">
+                @foreach (var insight in Model.Insights)
+                {
+                    <li class="mb-2">@insight</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="glass-panel dash-card mb-4">
+    <div class="dash-card-header"><div><h5 class="dash-card-title">User Donation Summary</h5><div class="dash-card-sub">All donors and their donation data</div></div></div>
+    @if (Model.UserSummaries.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Donor</th><th>Email</th><th>City</th><th>Status</th><th class="text-end">Donations</th><th class="text-end">Total</th><th class="text-end">Average</th><th>Top Cause</th><th>Last Donation</th></tr></thead>
+                <tbody>
+                @foreach (var u in Model.UserSummaries)
+                {
+                    <tr>
+                        <td class="fw-semibold">@u.Name</td>
+                        <td>@u.Email</td>
+                        <td>@(u.City ?? "—")</td>
+                        <td><span class="dash-status-pill @(u.IsActive ? "dash-status-success" : "dash-status-muted")">@(u.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end">@u.DonationCount</td>
+                        <td class="text-end fw-semibold">Rs. @u.TotalAmount.ToString("N0")</td>
+                        <td class="text-end">Rs. @u.AverageAmount.ToString("N0")</td>
+                        <td>@u.TopCause</td>
+                        <td class="text-nowrap">@u.LastDonationOn.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-muted">No donor data available.</div>
+    }
+</div>
+
+<div class="glass-panel dash-card">
+    <div class="dash-card-header"><div><h5 class="dash-card-title">All Donations Data</h5><div class="dash-card-sub">Complete donation records across all users</div></div></div>
+    @if (Model.AllDonations.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+                <thead><tr><th>Date</th><th>Donor</th><th>Email</th><th>Cause</th><th>Card</th><th>Txn Ref</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+                <tbody>
+                @foreach (var d in Model.AllDonations)
+                {
+                    <tr>
+                        <td class="text-nowrap">@d.DonatedOn.ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td>@(d.Member?.FullName ?? "Unknown")</td>
+                        <td>@d.Member?.Email</td>
+                        <td>@(d.Cause?.Name ?? "N/A")</td>
+                        <td>@d.CardType ****@d.CardLast4</td>
+                        <td class="small">@d.TransactionRef</td>
+                        <td><span class="badge @(d.Status == "Success" ? "bg-success" : "bg-secondary")">@d.Status</span></td>
+                        <td class="text-end fw-semibold">Rs. @d.Amount.ToString("N0")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-muted">No donations found.</div>
+    }
+</div>

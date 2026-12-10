@@ -1,0 +1,32 @@
+﻿@model List<AboutPage>
+@{
+    ViewData["Title"] = "About us pages";
+}
+
+<p class="text-muted">These pages appear under the "About us" menu on the public website.</p>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>#</th><th>Page</th><th>Last updated</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.SortOrder</td>
+                        <td><strong>@p.Title</strong></td>
+                        <td>@p.UpdatedOn.ToString("dd MMM yyyy, hh:mm tt")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="AboutPages"
+                               asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener"
+                               asp-area="User" asp-controller="About" asp-action="Details" asp-route-id="@p.Slug">View on site</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

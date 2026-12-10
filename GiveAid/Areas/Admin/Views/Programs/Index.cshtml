@@ -1,0 +1,74 @@
+﻿@model List<AdminProgramRow>
+@{
+    ViewData["Title"] = "Programs";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Events and welfare programs shown on the public website.</p>
+    <a class="btn btn-teal" asp-area="Admin" asp-controller="Programs" asp-action="Create">Add program</a>
+</div>
+
+<div class="admin-card">
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:90px"></th>
+                        <th>WelfareProgram</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th class="text-center">Interested</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(p.ImagePath))
+                                {
+                                    <img class="prog-thumb" src="@p.ImagePath" alt="@p.Title" />
+                                }
+                            </td>
+                            <td>
+                                <strong>@p.Title</strong>
+                                <div class="small text-muted">@p.Category@(string.IsNullOrWhiteSpace(p.Location) ? "" : " · " + p.Location)</div>
+                            </td>
+                            <td>@p.EventDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                @if (p.IsUpcoming)
+                                {
+                                    <span class="badge bg-success">Upcoming</span>
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-secondary">Completed</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-area="Admin" asp-controller="Programs" asp-action="Interests" asp-route-id="@p.Id">@p.InterestCount</a>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Programs"
+                                   asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                                <form method="post" asp-area="Admin" asp-controller="Programs" asp-action="Delete"
+                                      asp-route-id="@p.Id" class="d-inline"
+                                      onsubmit="return confirm('Delete this program and the list of members interested in it?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-0">No programs yet. Add the first one.</p>
+    }
+</div>

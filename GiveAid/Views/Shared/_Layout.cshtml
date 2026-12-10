@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="~/Views/Shared/_ThemeBoot.cshtml" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Give-AID connects generous people with verified NGOs and the causes that matter most." />
+    <title>@ViewData["Title"] - Give-AID</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/glass-theme.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="topbar">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>Together we help the needy</span>
+            <a asp-area="User" asp-controller="Contact" asp-action="Index">Contact us</a>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg main-nav">
+        <div class="container">
+            <a class="navbar-brand brand brand-logo" asp-area="User" asp-controller="Home" asp-action="Index" aria-label="Give-AID home">
+                <img src="~/images/logos/giveaid-logo-sm.png" alt="" aria-hidden="true" asp-append-version="true" />
+                <strong class="brand-name">Give<span>-AID</span></strong>
+            </a>
+            <div class="d-flex align-items-center gap-2 ms-auto ms-lg-0 order-lg-3">
+                <partial name="~/Views/Shared/_ThemeToggle.cshtml" />
+                <div class="dropdown">
+                    <a class="nav-auth-trigger dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                        <svg class="nav-auth-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        <span class="nav-auth-label d-none d-md-inline">Account</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end auth-dropdown-menu">
+                        <li><a class="dropdown-item" asp-area="User" asp-controller="Account" asp-action="Login">Login</a></li>
+                        <li><a class="dropdown-item" asp-area="User" asp-controller="Account" asp-action="Register">Register</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><a class="dropdown-item" asp-area="User" asp-controller="RegisterNgo" asp-action="Index">Register NGO</a></li>
+                    </ul>
+                </div>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#rootMenu"
+                        aria-controls="rootMenu" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+            <div class="collapse navbar-collapse order-lg-2" id="rootMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="Home" asp-action="Index" title="Home" aria-label="Home">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-home"></use></svg>
+                            <span class="nav-label">Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="Donate" asp-action="Index" title="Donate" aria-label="Donate">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-donate"></use></svg>
+                            <span class="nav-label">Donate</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="Programs" asp-action="Index" title="Programs" aria-label="Programs">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-programs"></use></svg>
+                            <span class="nav-label">Programs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="Gallery" asp-action="Index" title="Gallery" aria-label="Gallery">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-gallery"></use></svg>
+                            <span class="nav-label">Gallery</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="HelpCentre" asp-action="Index" title="Help Centre" aria-label="Help Centre">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-help"></use></svg>
+                            <span class="nav-label">Help</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="About" asp-action="Index" title="About us" aria-label="About us">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-about"></use></svg>
+                            <span class="nav-label">About</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="Partners" asp-action="Index" title="Our Partners" aria-label="Our Partners">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-partners"></use></svg>
+                            <span class="nav-label">Partners</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="User" asp-controller="Contact" asp-action="Index" title="Contact us" aria-label="Contact us">
+                            <svg class="nav-icon" aria-hidden="true"><use href="@Url.Content("~/images/nav-icons.svg")#nav-contact"></use></svg>
+                            <span class="nav-label">Contact</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link nav-auth-trigger dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                            <svg class="nav-auth-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <span class="nav-auth-label">Account</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end auth-dropdown-menu">
+                            <li><a class="dropdown-item" asp-area="User" asp-controller="Account" asp-action="Login">Login</a></li>
+                            <li><a class="dropdown-item" asp-area="User" asp-controller="Account" asp-action="Register">Register</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" asp-area="User" asp-controller="RegisterNgo" asp-action="Index">Register NGO</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tagline-bar">
+        <span class="tagline-mark">&#9670;</span>Together we help the needy<span class="tagline-mark">&#9670;</span>
+    </div>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5>Give-AID</h5>
+                    <p>A network of NGOs raising funds for children, education, health and other welfare causes.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick links</h5>
+                    <ul class="list-unstyled">
+                        <li><a asp-area="User" asp-controller="Donate" asp-action="Index">Donate</a></li>
+                        <li><a asp-area="User" asp-controller="Programs" asp-action="Index">Our Programs</a></li>
+                        <li><a asp-area="User" asp-controller="Gallery" asp-action="Index">Gallery</a></li>
+                        <li><a asp-area="User" asp-controller="Contact" asp-action="Index">Contact us</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Get involved</h5>
+                    <p>Register to donate, invite friends and join our upcoming programs.</p>
+                    <a class="btn btn-register" asp-area="User" asp-controller="Account" asp-action="Register">Join us</a>
+                </div>
+            </div>
+            <div class="copyright">&copy; @DateTime.Now.Year Give-AID. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
